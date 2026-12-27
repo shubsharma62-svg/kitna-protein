@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Kitna Protein</title>
+<meta name="description" content="Hit your daily protein with Indian food logged by raw weight, and packaged food read from a label photo.">
+<meta property="og:title" content="Kitna Protein">
+<meta property="og:description" content="Hit your daily protein with Indian food logged by raw weight, and packaged food read from a label photo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%233B5BDB%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2718%27 fill=%27none%27 stroke=%27white%27 stroke-width=%277%27 stroke-dasharray=%2785 200%27 transform=%27rotate(-90 32 32)%27/%3E%3C/svg%3E">
+<meta name="claude:search" content="A personal health tracker app for logging food by raw weight from an Indian food list, water and coffee, a home workout circuit with timers and weight progress. Starts with a short sign-up that suggests daily protein, calorie and water targets, or a sample-data tour. iOS-style tabs with sheets that open on tap. Also called a food diary, calorie and protein counter or fitness log.">
+<style>
+:root{color-scheme:light dark;
+--f:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+--fr:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;
+--bg:light-dark(#F2F2F7,#000000);--card:light-dark(#FFFFFF,#1C1C1E);--soft:light-dark(#EDEDF2,#2C2C2E);--sheet:light-dark(#F2F2F7,#1C1C1E);--sheetcard:light-dark(#FFFFFF,#2C2C2E);
+--ink:light-dark(#1A1A1F,#F5F5F7);--mute:light-dark(#63636B,#A1A1A9);--line:light-dark(#E6E6EB,#323236);
+--acc:light-dark(#3B5BDB,#8CA2FF);--onacc:light-dark(#FFFFFF,#0B1230);--accbg:light-dark(#E8EDFD,#232B4A);--hero:light-dark(#3350CC,#2C44B0);
+--good:light-dark(#157A43,#4CD07D);--goodbg:light-dark(#E2F5E9,#14321F);
+--water:light-dark(#1765C2,#5CB3FF);--waterbg:light-dark(#E4EFFC,#14273F);
+--chai:light-dark(#8F4A00,#FFB84D);--chaibg:light-dark(#FFF1DB,#38280F);
+--bad:light-dark(#C4281F,#FF857C);--badbg:light-dark(#FDEBEA,#3B1816);
+--m1:light-dark(#8F4A00,#FFB84D);--m2:light-dark(#157A43,#4CD07D);--m3:light-dark(#1971C2,#5CB3FF);--m4:light-dark(#7048E8,#B49BFF);--m5:light-dark(#C2255C,#FF7DAA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.4 var(--f);letter-spacing:-.01em;display:flex;flex-direction:column;overflow:hidden;position:relative}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+input,select{font-size:16px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+/* header: plain large title, buttons grouped in one pill */
+.top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));max-width:792px;width:100%;margin:0 auto}
+.top h1{margin:0;font:700 28px/1.15 var(--f);letter-spacing:-.025em;white-space:nowrap}
+.top .sub{font-size:13px;color:var(--mute);margin-top:2px}
+.hb{display:flex;flex:none;background:var(--card);border-radius:22px}
+.hb .icon{background:none;color:var(--acc)}.hb .icon:active{background:var(--soft)}
+@media(max-width:390px){.top h1{font-size:24px}}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(104px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.stack{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 4px;margin:8px 0 -6px}
+.h b{font-size:20px;letter-spacing:-.02em}.h span{font-size:13px;color:var(--mute);text-align:right}
+/* surfaces */
+.card{background:var(--card);border-radius:22px;padding:18px}
+.list{background:var(--card);border-radius:22px;overflow:clip}
+.list>*+*{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;min-height:56px;width:100%;background:none;border:0;text-align:left;color:inherit}
+button.row{cursor:pointer}button.row:active{background:var(--soft)}
+.row .grow{flex:1;display:flex;flex-direction:column;gap:2px}
+.row b.num{font-family:var(--fr);font-weight:650;flex:none}
+.t{font-weight:600;letter-spacing:-.015em}.s{font-size:13px;line-height:1.38;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums}
+.big{font:700 38px/1.08 var(--fr);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.mid{font:700 26px/1.15 var(--fr);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.chev{color:var(--mute);flex:none}
+.dot{width:10px;height:10px;border-radius:5px;flex:none}
+.ib{--c:var(--acc);width:30px;height:30px;border-radius:9px;flex:none;display:inline-grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.ib svg.i{width:18px;height:18px}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--soft);color:var(--mute);flex:none}
+.pill.good{background:var(--goodbg);color:var(--good)}.pill.water{background:var(--waterbg);color:var(--water)}.pill.chai{background:var(--chaibg);color:var(--chai)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.acc{background:var(--accbg);color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:var(--card);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;border:0;text-align:left}
+/* hero, like Gullak's home card */
+.hero{display:flex;align-items:center;gap:12px;padding:20px 18px 20px 20px;border-radius:28px;background:var(--hero);color:#fff;border:0;text-align:left;width:100%;cursor:pointer}
+.hero:active{opacity:.85}
+.hero-l{flex:1;display:flex;flex-direction:column;gap:3px}
+.hero-k{font-weight:600;font-size:16px}.hero .big{font-size:44px;margin:2px 0 4px;white-space:nowrap}.hero-s{font-size:14px;color:rgba(255,255,255,.9)}
+.hero .hring{width:96px;height:96px;flex:none;transform:rotate(-90deg)}
+.hero .btn{background:#fff;color:var(--hero);margin-top:10px;align-self:flex-start}
+div.hero{cursor:default}
+/* small rings in a two-column card */
+.rings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ringrow{display:flex;align-items:center;gap:10px}
+.ring{position:relative;width:52px;height:52px;flex:none;display:grid;place-items:center;color:var(--c)}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}.rt{stroke:color-mix(in srgb,var(--c) 18%,transparent)}.rv{stroke:var(--c);stroke-linecap:round}
+.rl{display:flex;flex-direction:column;line-height:1.25}.rl b{font:700 18px/1.2 var(--fr)}
+.addrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+/* controls */
+.btn{min-height:48px;border-radius:24px;border:0;padding:0 18px;font-weight:600;cursor:pointer;background:var(--accbg);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--acc);color:var(--onacc)}
+.btn.wide{width:100%}
+.btn.danger{background:var(--badbg);color:var(--bad)}
+.btn.water{background:var(--waterbg);color:var(--water)}.btn.chai{background:var(--chaibg);color:var(--chai)}
+.icon{width:44px;height:44px;border-radius:22px;border:0;display:grid;place-items:center;cursor:pointer;background:var(--soft);color:var(--ink);flex:none}
+.icon.acc{background:var(--accbg);color:var(--acc)}
+.icon.water{background:var(--waterbg);color:var(--water)}.icon.chai{background:var(--chaibg);color:var(--chai)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:light-dark(#E4E4EA,#1C1C1E);border-radius:25px;padding:3px}
+.seg button{min-height:44px;border:0;border-radius:22px;background:transparent;font-size:15px;font-weight:600;color:light-dark(#55555D,#A9A9B1);cursor:pointer;padding:0 6px}
+.seg button[aria-pressed=true]{background:light-dark(#fff,#48484D);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;margin:0 -16px;padding-left:16px;padding-right:16px}
+.chips::-webkit-scrollbar{display:none}
+@media(min-width:1024px){main .chips{flex-wrap:wrap;margin:0;padding-left:0;padding-right:0}}
+.sb .chips,.card .chips{margin:0;padding-left:0;padding-right:0;flex-wrap:wrap}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--card);font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+.sb .chip{background:var(--sheetcard)}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.bar>i{display:block;height:100%;border-radius:4px}
+/* floating tab bar */
+.tabs{position:absolute;z-index:4;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 6px));max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px;border-radius:33px;background:light-dark(rgba(255,255,255,.86),rgba(38,38,41,.86));-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 8px 30px rgba(0,0,0,.12),0 0 0 .5px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1))}
+.tabs button{min-height:54px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:600;color:light-dark(#4B4B53,#C4C4CC);background:none;border:0;cursor:pointer;white-space:nowrap}
+.tabs .ti{display:grid;place-items:center;height:26px}
+.tabs button[aria-current=page]{background:var(--accbg);color:var(--acc)}
+.tabs button:focus-visible{outline-offset:-3px}
+@media(max-width:374px){.tabs button{font-size:10px}.hero .big{font-size:36px}.hero .hring{width:76px;height:76px}}
+/* laptop: the tab bar becomes a sidebar */
+@media(min-width:900px){
+body{padding-left:232px}
+.tabs{left:16px;right:auto;top:16px;bottom:16px;width:200px;margin:0;padding:76px 10px 10px;border-radius:26px;grid-template-columns:1fr;grid-auto-rows:48px;align-content:start;gap:4px}
+.tabs button{flex-direction:row;justify-content:flex-start;gap:10px;min-height:48px;padding:0 10px;border-radius:14px;font-size:15px}
+.tabs::before{content:"Kitna Protein";position:absolute;left:24px;top:24px;font:700 22px var(--f);letter-spacing:-.02em;color:var(--ink)}
+.tabs .ti{width:28px}
+.top{padding-top:26px}main{padding-bottom:48px}.toast{bottom:32px!important;left:calc(50% + 116px)!important}
+.hero{padding:28px 32px}.hero .big{font-size:56px}.hero .hring{width:128px;height:128px}
+button.row:hover{background:light-dark(#FAFAFC,#242427)}
+}
+/* week dots */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:var(--mute)}
+.week span{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--soft);color:var(--mute)}
+.week span.e{background:var(--goodbg);color:var(--good)}.week span.o{background:var(--accbg);color:var(--acc)}.week span.h{background:var(--chaibg);color:var(--chai)}
+/* charts */
+.chart{width:100%;height:auto;display:block;margin-top:8px}
+.chart text{font:12px var(--f);fill:var(--mute)}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:160px;margin-top:14px;position:relative}
+.bars .b{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:12px;color:var(--mute)}
+.bars .b i{width:100%;max-width:38px;border-radius:9px;background:var(--acc)}
+.bars .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--mute);opacity:.6}
+/* privacy */
+.priv .hide{filter:blur(9px);user-select:none}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
+.sheet{background:var(--sheet);width:100%;max-width:640px;max-height:92vh;border-radius:28px 28px 0 0;display:flex;flex-direction:column;animation:up .24s cubic-bezier(.2,.8,.2,1)}
+.sheet.full{height:94vh;max-height:94vh}
+.sh{display:flex;align-items:center;gap:10px;padding:10px 16px 8px}
+.sh h2{margin:0;font-size:20px;letter-spacing:-.02em;flex:1}
+.sh .icon{background:var(--soft)}
+.grab{width:38px;height:5px;border-radius:3px;background:light-dark(#C7C7CC,#48484A);margin:8px auto 0}
+.sb{overflow-y:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.sb .card,.sb .list,.sb .tile{background:var(--sheetcard)}
+.sb>*{flex-shrink:0}
+[hidden]{display:none!important}
+@media(min-width:760px){.scrim{align-items:center}.sheet{border-radius:28px;max-height:86vh}.sheet.full{height:86vh}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}@keyframes fade{from{opacity:0}}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
+.field input{height:48px;border-radius:12px;border:1px solid light-dark(#8C8C95,#6E6E77);background:var(--sheetcard);padding:0 12px;color:var(--ink);font-weight:400}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper input{text-align:center;font:700 26px var(--fr);height:56px;flex:1;border-radius:14px;border:1px solid light-dark(#8C8C95,#6E6E77);background:var(--sheetcard);color:var(--ink)}
+.stepper .icon{background:var(--accbg);color:var(--acc)}
+.search{display:flex;align-items:center;gap:8px;background:light-dark(#E4E4EA,#2C2C2E);border-radius:12px;padding:0 12px;min-height:46px;color:var(--mute)}
+.search input{border:0;background:transparent;flex:1;height:44px;outline:none;color:var(--ink)}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--soft);color:var(--mute);white-space:nowrap;flex:none}
+.badge.my{background:var(--chaibg);color:var(--chai)}
+.note{font-size:13px;color:var(--mute);line-height:1.45;margin:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:6px 6px 6px 18px;border-radius:22px;z-index:40;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);width:max-content;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast span{padding:9px 12px 9px 0}
+.toast button{min-height:44px;background:none;border:0;color:light-dark(#8CA2FF,#3B5BDB);font-weight:700;padding:0 12px;cursor:pointer;border-radius:20px}
+/* workout player */
+.player{display:flex;flex-direction:column;gap:18px;align-items:stretch;text-align:center;padding-top:6px}
+.player .ex{font:700 30px/1.15 var(--f);letter-spacing:-.025em}
+.clock{font:700 64px/1 var(--fr);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.steps{display:flex;gap:5px;justify-content:center}
+.steps i{width:28px;height:6px;border-radius:3px;background:var(--soft)}.steps i.on{background:var(--acc)}.steps i.cur{background:var(--water)}
+.feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.feel button{min-height:76px;border-radius:20px;border:0;background:var(--sheetcard);font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.feel button small{font-weight:400;color:var(--mute);font-size:12px}
+.lock{opacity:.8}
+.spin{width:40px;height:40px;border-radius:20px;border:4px solid var(--soft);border-top-color:var(--acc);animation:sp 1s linear infinite;margin:20px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.draftbar{font-size:12px;text-align:center;color:var(--mute);padding:2px 16px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sec{display:flex;flex-direction:column;gap:16px}
+@media(min-width:1024px){
+.stack{max-width:1180px;display:block;columns:2;column-gap:24px}
+.stack>*{break-inside:avoid;margin:0 0 16px}
+.stack>.hero{column-span:all}
+.stack>.h{column-span:all}
+.top{max-width:1212px}
+main{padding-left:28px;padding-right:28px}
+}
+@media(min-width:900px){.top{padding-top:14px;padding-bottom:6px}.hero{padding:20px 26px}}
+@media(min-width:900px) and (max-height:820px){.top{padding-top:8px;padding-bottom:4px}.top h1{font-size:26px}.hero{padding:16px 22px}.hero .big{font-size:42px}.hero .hring{width:96px;height:96px}.tabs{top:10px;bottom:10px;padding-top:64px}.tabs::before{top:18px}}
+.onb{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;padding:max(28px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(28px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+body.onbon .tabs,body.onbon .top{visibility:hidden}
+.onb .in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px;min-height:100%;justify-content:center}
+.onb .in.wide{max-width:760px}
+.onb h1{font:800 46px/1.02 var(--fr);letter-spacing:-.03em;white-space:normal;margin:0}
+.onb h1.sm{font-size:32px}
+.onb .lede{font-size:17px;line-height:1.45;color:var(--mute);margin:6px 0 0;max-width:46ch}
+.onb .obb{display:flex;flex-direction:column;gap:10px}
+.onb .obb.row2{flex-direction:row;justify-content:flex-end}.onb .obb.row2 .btn{min-width:120px}
+.onb .ogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.onb .ogrid.t3{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.onb .field input,.onb select{height:48px;border-radius:12px;border:1px solid light-dark(#8C8C95,#6E6E77);background:var(--card);padding:0 12px;color:var(--ink);font:400 16px var(--f);width:100%}
+.onb .seg{margin-top:0}
+.onb .err{color:var(--bad);font-size:14px;min-height:1.3em;margin:0}
+.onb .note{margin:0}
+.obring{width:150px;height:150px}
+.obring circle{fill:none;stroke-width:11}.obring .t{stroke:var(--accbg)}.obring .f{stroke:var(--acc);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.obring text{font:800 26px var(--fr);fill:var(--ink)}.obring text.s{font:600 13px var(--f);fill:var(--mute)}
+@media(max-height:700px){.onb .in{justify-content:flex-start}.obring{width:110px;height:110px}.onb h1{font-size:38px}}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<main id="main"><div class="stack" id="view"></div></main>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<div id="layer"></div>
+<div aria-live="polite" class="sr" id="live"></div>
+<input type="file" id="photo" accept="image/*" hidden>
+<script>
+'use strict';
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=n=>Math.round(n*10)/10, r0=n=>Math.round(n);
+const I={
+ today:'<path d="M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0"/><path d="M12 8v4l3 2"/>',
+ food:'<path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/>',
+ workout:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+ habits:'<path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-4 3-6 6-10Z"/>',
+ progress:'<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>', back:'<path d="m15 6-6 6 6 6"/>', close:'<path d="M6 6l12 12M18 6 6 18"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+ drop:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z"/>', cup:'<path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/>',
+ clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>', leaf:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/>',
+ gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'
+};
+const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+
+/* ===== Food list: IFCT 2017 (ICMR-NIN) first, USDA SR Legacy fallback, per 100 g. Copied from the earlier app. ===== */
+const RAW=[{"id": "IA001", "n": "Amaranth seed, black", "hi": "Ramdana", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A001", "k": 356.1, "p": 14.59, "f": 5.74, "c": 59.98, "fb": 7.02, "kw": ""}, {"id": "IA002", "n": "Amaranth seed, pale brown", "hi": "Ramdana", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A002", "k": 355.9, "p": 13.27, "f": 5.56, "c": 61.46, "fb": 7.47, "kw": ""}, {"id": "IA003", "n": "Bajra", "hi": "Bajra", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A003", "k": 348.0, "p": 10.96, "f": 5.43, "c": 61.78, "fb": 11.49, "kw": "bajra", "nm": "Bajra", "top": 1}, {"id": "IA004", "n": "Barley", "hi": "Jau", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A004", "k": 315.7, "p": 10.94, "f": 1.3, "c": 61.29, "fb": 15.64, "kw": ""}, {"id": "IA005", "n": "Jowar", "hi": "Jowar", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A005", "k": 334.1, "p": 9.97, "f": 1.73, "c": 67.68, "fb": 10.22, "kw": "jowar", "nm": "Jowar", "top": 1}, {"id": "IA006", "n": "Maize, dry", "hi": "Makka", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A006", "k": 334.1, "p": 8.8, "f": 3.77, "c": 64.77, "fb": 12.24, "kw": "makka"}, {"id": "IA007", "n": "Maize, tender, local", "hi": "Makka", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A007", "k": 120.0, "p": 3.57, "f": 1.4, "c": 22.69, "fb": 3.67, "kw": ""}, {"id": "IA008", "n": "Maize, tender, sweet", "hi": "Makka", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A008", "k": 96.8, "p": 4.16, "f": 1.35, "c": 16.42, "fb": 3.3, "kw": ""}, {"id": "IA009", "n": "Quinoa", "hi": "", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A009", "k": 328.4, "p": 13.11, "f": 5.5, "c": 53.65, "fb": 14.66, "kw": "", "nm": "Quinoa", "top": 1}, {"id": "IA010", "n": "Ragi", "hi": "Ragi", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A010", "k": 320.7, "p": 7.16, "f": 1.92, "c": 66.82, "fb": 11.18, "kw": "ragi nachni", "nm": "Ragi", "top": 1}, {"id": "IA011", "n": "Rice flakes", "hi": "Poha", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A011", "k": 353.7, "p": 7.44, "f": 1.14, "c": 76.75, "fb": 3.46, "kw": "poha chivda", "nm": "Poha", "top": 1}, {"id": "IA012", "n": "Rice puffed", "hi": "Muramure", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A012", "k": 361.9, "p": 7.47, "f": 1.62, "c": 77.68, "fb": 2.56, "kw": "murmura", "nm": "Murmura", "top": 1}, {"id": "IA013", "n": "Rice, raw, brown", "hi": "Chawal", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A013", "k": 353.7, "p": 9.16, "f": 1.24, "c": 74.8, "fb": 4.43, "kw": "brown rice", "nm": "Rice, brown (raw)", "top": 1}, {"id": "IA014", "n": "Rice, parboiled, milled", "hi": "Usna chawal", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A014", "k": 351.6, "p": 7.81, "f": 0.55, "c": 77.16, "fb": 3.74, "kw": "", "nm": "Rice, parboiled (raw)", "top": 1}, {"id": "IA015", "n": "Rice, raw, milled", "hi": "Chawal", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A015", "k": 356.4, "p": 7.94, "f": 0.52, "c": 78.24, "fb": 2.81, "kw": "chawal rice white", "nm": "Rice, white (raw)", "top": 1}, {"id": "IA016", "n": "Samai", "hi": "Shavan", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A016", "k": 346.3, "p": 10.13, "f": 3.89, "c": 65.55, "fb": 7.72, "kw": ""}, {"id": "IA017", "n": "Varagu", "hi": "", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A017", "k": 331.7, "p": 8.92, "f": 2.55, "c": 66.19, "fb": 6.39, "kw": ""}, {"id": "IA018", "n": "Wheat flour, refined", "hi": "Maida", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A018", "k": 351.8, "p": 10.36, "f": 0.76, "c": 74.27, "fb": 2.76, "kw": "maida", "nm": "Maida", "top": 1}, {"id": "IA019", "n": "Wheat flour, atta", "hi": "Atta", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A019", "k": 320.3, "p": 10.57, "f": 1.53, "c": 64.17, "fb": 11.36, "kw": "atta gehun", "nm": "Atta (wheat flour)", "top": 1}, {"id": "IA020", "n": "Wheat, whole", "hi": "Gehun", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A020", "k": 321.9, "p": 10.59, "f": 1.47, "c": 64.72, "fb": 11.23, "kw": ""}, {"id": "IA021", "n": "Wheat, bulgur", "hi": "Dalia", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A021", "k": 341.8, "p": 10.84, "f": 1.45, "c": 69.06, "fb": 8.81, "kw": "dalia", "nm": "Dalia", "top": 1}, {"id": "IA022", "n": "Wheat, semolina", "hi": "Gehun suji", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A022", "k": 333.7, "p": 11.38, "f": 0.74, "c": 68.43, "fb": 9.72, "kw": "suji sooji rava", "nm": "Suji / rava", "top": 1}, {"id": "IA023", "n": "Wheat, vermicelli", "hi": "Siwain", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A023", "k": 332.7, "p": 9.7, "f": 0.45, "c": 70.39, "fb": 9.28, "kw": ""}, {"id": "IA024", "n": "Wheat, vermicelli, roasted", "hi": "Siwain", "g": "Cereals and Millets", "s": "IFCT 2017 \u00b7 A024", "k": 340.1, "p": 10.37, "f": 0.49, "c": 71.42, "fb": 9.55, "kw": ""}, {"id": "IB001", "n": "Bengal gram, dal", "hi": "Chan-ki-dal", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B001", "k": 329.1, "p": 21.55, "f": 5.31, "c": 46.72, "fb": 15.15, "kw": "chana dal", "nm": "Chana dal, dry", "top": 1}, {"id": "IB002", "n": "Bengal gram, whole", "hi": "Chana, Kala chana", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B002", "k": 287.0, "p": 18.77, "f": 5.11, "c": 39.56, "fb": 25.22, "kw": "chana kabuli kala chickpea chole", "nm": "Chickpeas / chana, dry", "top": 1}, {"id": "IB003", "n": "Black gram, dal", "hi": "Urad dal", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B003", "k": 324.1, "p": 23.06, "f": 1.69, "c": 51.0, "fb": 11.93, "kw": "urad dal", "nm": "Urad dal, dry", "top": 1}, {"id": "IB004", "n": "Black gram, whole", "hi": "Chhilke wali urad dal", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B004", "k": 291.3, "p": 21.97, "f": 1.58, "c": 43.99, "fb": 20.41, "kw": "urad sabut"}, {"id": "IB005", "n": "Cowpea, brown", "hi": "Lobia", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B005", "k": 320.3, "p": 20.36, "f": 1.15, "c": 54.62, "fb": 11.54, "kw": ""}, {"id": "IB006", "n": "Cowpea, white", "hi": "Lobia", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B006", "k": 320.3, "p": 21.25, "f": 1.14, "c": 53.77, "fb": 11.7, "kw": ""}, {"id": "IB007", "n": "Field bean, black", "hi": "Sem", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B007", "k": 276.1, "p": 19.93, "f": 0.92, "c": 43.46, "fb": 23.4, "kw": ""}, {"id": "IB008", "n": "Field bean, brown", "hi": "Sem", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B008", "k": 283.0, "p": 19.9, "f": 0.98, "c": 45.24, "fb": 22.4, "kw": ""}, {"id": "IB009", "n": "Field bean, white", "hi": "Sem", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B009", "k": 280.4, "p": 19.84, "f": 0.94, "c": 44.53, "fb": 22.99, "kw": ""}, {"id": "IB010", "n": "Green gram, dal", "hi": "Mug dal", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B010", "k": 325.8, "p": 23.88, "f": 1.35, "c": 52.59, "fb": 9.37, "kw": "moong mung", "nm": "Moong dal, dry", "top": 1}, {"id": "IB011", "n": "Green gram, whole", "hi": "Mung", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B011", "k": 293.7, "p": 22.53, "f": 1.14, "c": 46.13, "fb": 17.04, "kw": "moong mung sabut", "nm": "Moong whole, dry", "top": 1}, {"id": "IB012", "n": "Horse gram, whole", "hi": "Kulthi", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B012", "k": 329.6, "p": 21.73, "f": 0.62, "c": 57.24, "fb": 7.88, "kw": ""}, {"id": "IB013", "n": "Lentil dal", "hi": "Masoor dal", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B013", "k": 322.4, "p": 24.35, "f": 0.75, "c": 52.53, "fb": 10.43, "kw": "masoor masur", "nm": "Masoor dal, dry", "top": 1}, {"id": "IB014", "n": "Lentil whole, brown", "hi": "Masur dal", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B014", "k": 299.0, "p": 22.49, "f": 0.64, "c": 48.47, "fb": 16.82, "kw": "masoor sabut"}, {"id": "IB015", "n": "Lentil whole, yellowish", "hi": "Masur dal", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B015", "k": 297.8, "p": 22.87, "f": 0.61, "c": 47.91, "fb": 16.66, "kw": "masoor"}, {"id": "IB016", "n": "Moth bean", "hi": "Motha", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B016", "k": 308.6, "p": 19.75, "f": 1.76, "c": 52.09, "fb": 15.12, "kw": ""}, {"id": "IB017", "n": "Peas, dry", "hi": "Sukhi Matar", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B017", "k": 303.3, "p": 20.43, "f": 1.89, "c": 48.93, "fb": 17.01, "kw": "matar dry", "nm": "Dry peas", "top": 1}, {"id": "IB018", "n": "Rajmah, black", "hi": "Rajmah", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B018", "k": 298.0, "p": 19.01, "f": 1.62, "c": 49.59, "fb": 17.74, "kw": "rajma"}, {"id": "IB019", "n": "Rajmah, brown", "hi": "Rajmah", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B019", "k": 297.6, "p": 19.5, "f": 1.68, "c": 48.83, "fb": 16.95, "kw": "rajma"}, {"id": "IB020", "n": "Rajmah, red", "hi": "Rajmah", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B020", "k": 299.2, "p": 19.91, "f": 1.77, "c": 48.61, "fb": 16.57, "kw": "rajma", "nm": "Rajma, dry", "top": 1}, {"id": "IB021", "n": "Red gram, dal", "hi": "", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B021", "k": 330.8, "p": 21.7, "f": 1.56, "c": 55.23, "fb": 9.06, "kw": "arhar toor tur", "nm": "Arhar / toor dal, dry", "top": 1}, {"id": "IB022", "n": "Red gram, whole", "hi": "Arhar sabud", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B022", "k": 273.9, "p": 20.47, "f": 1.38, "c": 42.48, "fb": 22.84, "kw": "arhar toor"}, {"id": "IB023", "n": "Ricebean", "hi": "Meth", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B023", "k": 302.3, "p": 19.97, "f": 0.74, "c": 51.26, "fb": 13.37, "kw": ""}, {"id": "IB024", "n": "Soya bean, brown", "hi": "Bhatmas", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B024", "k": 381.5, "p": 35.58, "f": 19.82, "c": 12.79, "fb": 21.55, "kw": "soyabean", "nm": "Soybean, dry", "top": 1}, {"id": "IB025", "n": "Soya bean, white", "hi": "Bhatmas", "g": "Grain Legumes", "s": "IFCT 2017 \u00b7 B025", "k": 377.4, "p": 37.8, "f": 19.42, "c": 10.16, "fb": 22.63, "kw": ""}, {"id": "IC001", "n": "Agathi leaves", "hi": "Agasthi", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C001", "k": 70.5, "p": 8.01, "f": 1.35, "c": 5.21, "fb": 8.6, "kw": ""}, {"id": "IC002", "n": "Amaranth leaves, green", "hi": "Chaulai", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C002", "k": 30.6, "p": 3.29, "f": 0.65, "c": 2.28, "fb": 4.41, "kw": ""}, {"id": "IC003", "n": "Amaranth leaves, red mix", "hi": "Chaulai", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C003", "k": 33.5, "p": 3.93, "f": 0.63, "c": 2.37, "fb": 4.91, "kw": ""}, {"id": "IC004", "n": "Amaranth leaves, red and green mix", "hi": "Chaulai", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C004", "k": 31.5, "p": 3.09, "f": 0.53, "c": 2.87, "fb": 4.6, "kw": ""}, {"id": "IC005", "n": "Amaranth spinosus, leaves, green mix", "hi": "Kantewali-notya", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C005", "k": 26.3, "p": 3.54, "f": 0.36, "c": 1.61, "fb": 5.1, "kw": ""}, {"id": "IC006", "n": "Amaranth spinosus, leaves, red and green mix", "hi": "Kantewali-notya", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C006", "k": 23.7, "p": 2.8, "f": 0.34, "c": 1.45, "fb": 5.57, "kw": ""}, {"id": "IC007", "n": "Basella leaves", "hi": "Palak", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C007", "k": 19.6, "p": 1.57, "f": 0.45, "c": 2.01, "fb": 2.21, "kw": ""}, {"id": "IC008", "n": "Bathua leaves", "hi": "Bathua sagu", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C008", "k": 27.7, "p": 2.5, "f": 0.44, "c": 2.56, "fb": 4.01, "kw": "bathua"}, {"id": "IC009", "n": "Beet greens", "hi": "Chukandhar sag", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C009", "k": 34.7, "p": 2.38, "f": 0.75, "c": 3.86, "fb": 3.64, "kw": ""}, {"id": "IC010", "n": "Betel leaves, big (kolkata)", "hi": "Pan ka patha", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C010", "k": 48.3, "p": 2.51, "f": 0.75, "c": 7.37, "fb": 2.12, "kw": ""}, {"id": "IC011", "n": "Betel leaves, small", "hi": "Pan ka patha", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C011", "k": 43.7, "p": 2.62, "f": 0.75, "c": 6.16, "fb": 1.97, "kw": ""}, {"id": "IC012", "n": "Brussels sprouts", "hi": "Choote gobi", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C012", "k": 44.2, "p": 4.26, "f": 0.5, "c": 5.09, "fb": 4.29, "kw": ""}, {"id": "IC013", "n": "Cabbage, Chinese", "hi": "", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C013", "k": 17.9, "p": 1.58, "f": 0.13, "c": 2.36, "fb": 2.01, "kw": ""}, {"id": "IC014", "n": "Cabbage, collard greens", "hi": "", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C014", "k": 30.1, "p": 3.63, "f": 0.27, "c": 2.79, "fb": 2.98, "kw": ""}, {"id": "IC015", "n": "Cabbage, green", "hi": "Bandh gobi", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C015", "k": 21.5, "p": 1.36, "f": 0.12, "c": 3.25, "fb": 2.76, "kw": "patta gobhi cabbage band", "nm": "Cabbage", "top": 1}, {"id": "IC016", "n": "Cabbage, violet", "hi": "Bandh gobi", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C016", "k": 23.2, "p": 1.39, "f": 0.21, "c": 3.54, "fb": 2.21, "kw": ""}, {"id": "IC017", "n": "Cauliflower leaves", "hi": "Phul gobi patta", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C017", "k": 35.4, "p": 3.9, "f": 0.42, "c": 3.39, "fb": 3.43, "kw": ""}, {"id": "IC018", "n": "Colocasia leaves, green", "hi": "Arvi ka sag", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C018", "k": 43.5, "p": 3.42, "f": 1.38, "c": 3.69, "fb": 5.6, "kw": ""}, {"id": "IC019", "n": "Drumstick leaves", "hi": "Saijan patta", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C019", "k": 67.4, "p": 6.41, "f": 1.64, "c": 5.62, "fb": 8.21, "kw": ""}, {"id": "IC020", "n": "Fenugreek leaves", "hi": "Methi sag", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C020", "k": 34.4, "p": 3.68, "f": 0.83, "c": 2.17, "fb": 4.9, "kw": "methi", "nm": "Methi leaves", "top": 1}, {"id": "IC021", "n": "Garden cress", "hi": "Halim ka patta", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C021", "k": 49.7, "p": 5.62, "f": 0.8, "c": 4.48, "fb": 2.6, "kw": ""}, {"id": "IC022", "n": "Gogu leaves, green", "hi": "Pitwa", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C022", "k": 36.3, "p": 1.86, "f": 1.09, "c": 4.06, "fb": 4.59, "kw": ""}, {"id": "IC023", "n": "Gogu leaves, red", "hi": "Pitwa", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C023", "k": 36.6, "p": 1.85, "f": 1.07, "c": 4.24, "fb": 3.89, "kw": ""}, {"id": "IC024", "n": "Knol-Khol, leaves", "hi": "Ganth gobi ka sag", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C024", "k": 42.5, "p": 3.12, "f": 0.35, "c": 6.16, "fb": 2.76, "kw": ""}, {"id": "IC025", "n": "Lettuce", "hi": "Salad ka patta", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C025", "k": 21.7, "p": 1.54, "f": 0.27, "c": 3.01, "fb": 1.79, "kw": "", "nm": "Lettuce", "top": 1}, {"id": "IC026", "n": "Mustard leaves", "hi": "Sarson ka sag", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C026", "k": 30.4, "p": 3.52, "f": 0.51, "c": 2.41, "fb": 3.92, "kw": "sarson saag"}, {"id": "IC027", "n": "Pak Choi leaves", "hi": "", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C027", "k": 16.0, "p": 1.41, "f": 0.25, "c": 1.78, "fb": 1.91, "kw": ""}, {"id": "IC028", "n": "Parsley", "hi": "", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C028", "k": 72.9, "p": 5.55, "f": 1.14, "c": 9.43, "fb": 3.87, "kw": ""}, {"id": "IC029", "n": "Ponnaganni", "hi": "Saranthi sag", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C029", "k": 50.9, "p": 5.29, "f": 0.71, "c": 5.17, "fb": 6.74, "kw": ""}, {"id": "IC030", "n": "Pumpkin leaves, tender", "hi": "Kumhra sag", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C030", "k": 44.2, "p": 4.21, "f": 0.74, "c": 4.75, "fb": 2.25, "kw": ""}, {"id": "IC031", "n": "Radish leaves", "hi": "Muli ka sag", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C031", "k": 26.1, "p": 2.22, "f": 0.51, "c": 2.77, "fb": 1.82, "kw": ""}, {"id": "IC032", "n": "Rumex leaves", "hi": "", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C032", "k": 19.6, "p": 1.62, "f": 0.33, "c": 2.33, "fb": 1.27, "kw": ""}, {"id": "IC033", "n": "Spinach", "hi": "Palak", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C033", "k": 24.4, "p": 2.14, "f": 0.64, "c": 2.05, "fb": 2.38, "kw": "palak", "nm": "Palak (spinach)", "top": 1}, {"id": "IC034", "n": "Tamarind leaves, tender", "hi": "", "g": "Green Leafy Vegetables", "s": "IFCT 2017 \u00b7 C034", "k": 71.5, "p": 5.84, "f": 0.49, "c": 10.04, "fb": 10.7, "kw": ""}, {"id": "ID001", "n": "Ash gourd", "hi": "Petha", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D001", "k": 17.4, "p": 0.79, "f": 0.14, "c": 2.84, "fb": 3.37, "kw": ""}, {"id": "ID002", "n": "Bamboo shoot, tender", "hi": "Baans", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D002", "k": 16.3, "p": 1.33, "f": 0.35, "c": 1.67, "fb": 1.55, "kw": ""}, {"id": "ID003", "n": "Bean scarlet, tender", "hi": "Sem", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D003", "k": 42.8, "p": 2.86, "f": 0.99, "c": 5.16, "fb": 4.5, "kw": ""}, {"id": "ID004", "n": "Bitter gourd, jagged, teeth ridges, elongate", "hi": "Karela", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D004", "k": 20.8, "p": 1.44, "f": 0.24, "c": 2.82, "fb": 3.78, "kw": "karela", "nm": "Karela", "top": 1}, {"id": "ID005", "n": "Bitter gourd, jagged, teeth ridges, short", "hi": "Karela", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D005", "k": 18.9, "p": 1.34, "f": 0.24, "c": 2.53, "fb": 3.49, "kw": "karela"}, {"id": "ID006", "n": "Bitter gourd, jagged, smooth ridges, elongate", "hi": "Karela", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D006", "k": 19.4, "p": 1.61, "f": 0.26, "c": 2.29, "fb": 3.72, "kw": "karela"}, {"id": "ID007", "n": "Bottle gourd, elongate, pale green", "hi": "Lowki", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D007", "k": 11.0, "p": 0.53, "f": 0.13, "c": 1.68, "fb": 2.12, "kw": "lauki ghiya", "nm": "Lauki", "top": 1}, {"id": "ID008", "n": "Bottle gourd, round, pale green", "hi": "Lowki", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D008", "k": 13.6, "p": 0.42, "f": 0.12, "c": 2.53, "fb": 2.1, "kw": "lauki ghiya"}, {"id": "ID009", "n": "Bottle gourd, elongate, dark green", "hi": "Lowki", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D009", "k": 12.9, "p": 0.49, "f": 0.13, "c": 2.25, "fb": 2.11, "kw": "lauki ghiya"}, {"id": "ID031", "n": "Brinjal - all varieties", "hi": "Baingan", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D031", "k": 25.3, "p": 1.48, "f": 0.32, "c": 3.52, "fb": 3.98, "kw": "baingan brinjal", "nm": "Baingan", "top": 1}, {"id": "ID032", "n": "Broad beans", "hi": "Bakla", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D032", "k": 29.4, "p": 3.85, "f": 0.15, "c": 2.11, "fb": 8.63, "kw": ""}, {"id": "ID033", "n": "Capsicum, green", "hi": "Shimla mirch", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D033", "k": 16.3, "p": 1.11, "f": 0.34, "c": 1.84, "fb": 2.06, "kw": "shimla mirch", "nm": "Shimla mirch (green)", "top": 1}, {"id": "ID034", "n": "Capsicum, red", "hi": "Shimla mirch", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D034", "k": 19.8, "p": 1.47, "f": 0.47, "c": 2.14, "fb": 2.19, "kw": ""}, {"id": "ID035", "n": "Capsicum, yellow", "hi": "Shimla mirch", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D035", "k": 18.6, "p": 1.35, "f": 0.41, "c": 1.95, "fb": 2.19, "kw": ""}, {"id": "ID036", "n": "Cauliflower", "hi": "Phul gobi", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D036", "k": 22.9, "p": 2.15, "f": 0.44, "c": 2.03, "fb": 3.71, "kw": "gobhi phool gobi", "nm": "Cauliflower", "top": 1}, {"id": "ID037", "n": "Celery stalk", "hi": "Ajmud", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D037", "k": 16.5, "p": 0.98, "f": 0.24, "c": 2.33, "fb": 2.09, "kw": ""}, {"id": "ID038", "n": "Cho-cho-marrow", "hi": "Cho-cho-marrow", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D038", "k": 18.9, "p": 0.66, "f": 0.15, "c": 3.47, "fb": 1.55, "kw": ""}, {"id": "ID039", "n": "Cluster beans", "hi": "Gaur-ki-phalli", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D039", "k": 40.2, "p": 3.55, "f": 0.37, "c": 4.91, "fb": 4.83, "kw": "gwar"}, {"id": "ID040", "n": "Colocasia, stem, black", "hi": "Arwi-ki-dandi", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D040", "k": 23.9, "p": 0.76, "f": 0.34, "c": 3.83, "fb": 3.01, "kw": ""}, {"id": "ID041", "n": "Colocasia, stem, green", "hi": "Arwi-ki-dandi", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D041", "k": 19.4, "p": 0.91, "f": 0.22, "c": 2.86, "fb": 2.33, "kw": ""}, {"id": "ID042", "n": "Corn, Baby", "hi": "", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D042", "k": 73.1, "p": 2.69, "f": 1.33, "c": 11.66, "fb": 6.09, "kw": ""}, {"id": "ID043", "n": "Cucumber, green, elongate", "hi": "Kheera, Kachumbar", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D043", "k": 19.6, "p": 0.71, "f": 0.16, "c": 3.48, "fb": 2.14, "kw": "kheera", "nm": "Cucumber", "top": 1}, {"id": "ID044", "n": "Cucumber, green, short", "hi": "Kheera, Kachumbar", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D044", "k": 17.4, "p": 0.83, "f": 0.18, "c": 2.82, "fb": 2.13, "kw": "kheera"}, {"id": "ID045", "n": "Cucumber, orange, round", "hi": "Kakadi", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D045", "k": 19.6, "p": 0.98, "f": 0.24, "c": 3.01, "fb": 2.46, "kw": ""}, {"id": "ID046", "n": "Drumstick", "hi": "Saijan-ki-phalli", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D046", "k": 29.4, "p": 2.62, "f": 0.12, "c": 3.76, "fb": 6.83, "kw": ""}, {"id": "ID047", "n": "Field beans, tender, broad", "hi": "Sem", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D047", "k": 30.8, "p": 3.06, "f": 0.64, "c": 2.75, "fb": 5.64, "kw": ""}, {"id": "ID048", "n": "Field beans, tender, lean", "hi": "Sem", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D048", "k": 33.5, "p": 3.71, "f": 0.6, "c": 2.85, "fb": 6.19, "kw": ""}, {"id": "ID049", "n": "French beans, country", "hi": "Bakla", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D049", "k": 24.4, "p": 2.49, "f": 0.26, "c": 2.68, "fb": 4.38, "kw": "beans", "nm": "French beans", "top": 1}, {"id": "ID050", "n": "French beans, hybrid", "hi": "Bakla", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D050", "k": 22.2, "p": 2.12, "f": 0.19, "c": 2.63, "fb": 4.18, "kw": "beans"}, {"id": "ID051", "n": "Jack fruit, raw", "hi": "Kathal", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D051", "k": 26.3, "p": 1.98, "f": 0.35, "c": 3.48, "fb": 7.69, "kw": ""}, {"id": "ID052", "n": "Jack fruit, seed, mature", "hi": "Kathal", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D052", "k": 77.0, "p": 5.79, "f": 0.44, "c": 11.81, "fb": 8.63, "kw": ""}, {"id": "ID053", "n": "Knol - Khol", "hi": "Kohl-rabi", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D053", "k": 16.0, "p": 1.58, "f": 0.35, "c": 1.39, "fb": 2.75, "kw": ""}, {"id": "ID054", "n": "Kovai, big", "hi": "Konduri, Kowai", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D054", "k": 17.4, "p": 1.39, "f": 0.24, "c": 2.01, "fb": 3.0, "kw": ""}, {"id": "ID055", "n": "Kovai, small", "hi": "Konduri, Kowai", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D055", "k": 19.1, "p": 1.22, "f": 0.24, "c": 2.41, "fb": 3.25, "kw": ""}, {"id": "ID056", "n": "Ladies finger", "hi": "Bhindi", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D056", "k": 27.5, "p": 2.08, "f": 0.22, "c": 3.62, "fb": 4.08, "kw": "bhindi okra", "nm": "Bhindi", "top": 1}, {"id": "ID057", "n": "Mango, green, raw", "hi": "Katcha Aam", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D057", "k": 49.0, "p": 0.69, "f": 0.08, "c": 10.59, "fb": 3.01, "kw": ""}, {"id": "ID058", "n": "Onion, stalk", "hi": "Pyaz", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D058", "k": 25.6, "p": 2.07, "f": 0.26, "c": 2.99, "fb": 5.21, "kw": ""}, {"id": "ID059", "n": "Papaya, raw", "hi": "Katcha pepita", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D059", "k": 23.9, "p": 0.5, "f": 0.23, "c": 4.4, "fb": 2.28, "kw": ""}, {"id": "ID060", "n": "Parwar", "hi": "Parwal", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D060", "k": 24.1, "p": 1.4, "f": 0.3, "c": 3.54, "fb": 2.61, "kw": "parwal"}, {"id": "ID061", "n": "Peas, fresh", "hi": "Matar", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D061", "k": 81.3, "p": 7.25, "f": 0.13, "c": 11.88, "fb": 6.32, "kw": "matar peas", "nm": "Green peas", "top": 1}, {"id": "ID062", "n": "Plantain, flower", "hi": "Kele-ka phool", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D062", "k": 21.3, "p": 1.47, "f": 0.63, "c": 2.15, "fb": 5.25, "kw": ""}, {"id": "ID063", "n": "Plantain, green", "hi": "Kele (hara)", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D063", "k": 79.8, "p": 1.18, "f": 0.23, "c": 17.58, "fb": 3.6, "kw": ""}, {"id": "ID064", "n": "Plantain, stem", "hi": "Kele-ka-tana", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D064", "k": 39.4, "p": 0.35, "f": 0.16, "c": 8.64, "fb": 2.12, "kw": ""}, {"id": "ID065", "n": "Pumpkin, green, cylindrical", "hi": "Kaddu", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D065", "k": 24.6, "p": 0.87, "f": 0.18, "c": 4.22, "fb": 2.53, "kw": "kaddu"}, {"id": "ID066", "n": "Pumpkin, orange, round", "hi": "Kaddu", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D066", "k": 23.2, "p": 0.84, "f": 0.16, "c": 4.0, "fb": 2.56, "kw": "kaddu sitaphal", "nm": "Pumpkin (kaddu)", "top": 1}, {"id": "ID067", "n": "Red gram, tender, fresh", "hi": "Arhar ki fali", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D067", "k": 124.3, "p": 8.09, "f": 0.92, "c": 19.46, "fb": 5.9, "kw": ""}, {"id": "ID068", "n": "Ridge gourd", "hi": "Torai", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D068", "k": 13.1, "p": 0.91, "f": 0.14, "c": 1.72, "fb": 1.81, "kw": "tori turai", "nm": "Tori", "top": 1}, {"id": "ID069", "n": "Ridge gourd, smooth skin", "hi": "Torai", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D069", "k": 15.3, "p": 0.98, "f": 0.13, "c": 2.24, "fb": 1.85, "kw": ""}, {"id": "ID070", "n": "Snake gourd, long, pale green", "hi": "Chachinda", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D070", "k": 12.4, "p": 0.98, "f": 0.25, "c": 1.27, "fb": 2.27, "kw": ""}, {"id": "ID071", "n": "Snake gourd, long, dark green", "hi": "Chachinda", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D071", "k": 12.0, "p": 0.89, "f": 0.25, "c": 1.23, "fb": 2.27, "kw": ""}, {"id": "ID072", "n": "Snake gourd, short", "hi": "Chachinda", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D072", "k": 14.6, "p": 0.54, "f": 0.26, "c": 2.15, "fb": 2.29, "kw": ""}, {"id": "ID073", "n": "Tinda, tender", "hi": "Tinda", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D073", "k": 13.9, "p": 1.02, "f": 0.17, "c": 1.9, "fb": 2.0, "kw": "tinda"}, {"id": "ID074", "n": "Tomato, green", "hi": "Tamator", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D074", "k": 20.8, "p": 1.12, "f": 0.27, "c": 3.18, "fb": 1.62, "kw": ""}, {"id": "ID075", "n": "Tomato, ripe, hybrid", "hi": "Tamator", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D075", "k": 18.9, "p": 0.76, "f": 0.25, "c": 3.2, "fb": 1.58, "kw": "tamatar", "nm": "Tomato", "top": 1}, {"id": "ID076", "n": "Tomato, ripe, local", "hi": "Tamator", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D076", "k": 19.6, "p": 0.9, "f": 0.47, "c": 2.71, "fb": 1.77, "kw": "tamatar"}, {"id": "ID077", "n": "Zucchini, green", "hi": "Sabed kaddu", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D077", "k": 20.1, "p": 1.1, "f": 0.51, "c": 2.33, "fb": 2.3, "kw": "", "nm": "Zucchini", "top": 1}, {"id": "ID078", "n": "Zucchini, yellow", "hi": "Sabed kaddu", "g": "Other Vegetables", "s": "IFCT 2017 \u00b7 D078", "k": 18.9, "p": 1.31, "f": 0.44, "c": 2.2, "fb": 1.84, "kw": ""}, {"id": "IE001", "n": "Apple, big", "hi": "Sev", "g": "Fruits", "s": "IFCT 2017 \u00b7 E001", "k": 62.4, "p": 0.29, "f": 0.64, "c": 13.11, "fb": 2.59, "kw": "seb", "nm": "Apple", "top": 1}, {"id": "IE002", "n": "Apple, green", "hi": "Sev", "g": "Fruits", "s": "IFCT 2017 \u00b7 E002", "k": 51.1, "p": 0.46, "f": 0.5, "c": 10.65, "fb": 2.54, "kw": ""}, {"id": "IE003", "n": "Apple, small", "hi": "Sev", "g": "Fruits", "s": "IFCT 2017 \u00b7 E003", "k": 63.8, "p": 0.31, "f": 0.53, "c": 13.95, "fb": 2.06, "kw": "seb"}, {"id": "IE004", "n": "Apple, small, Kashmir", "hi": "Sev", "g": "Fruits", "s": "IFCT 2017 \u00b7 E004", "k": 64.3, "p": 0.27, "f": 0.6, "c": 13.99, "fb": 2.07, "kw": ""}, {"id": "IE005", "n": "Apricot, dried", "hi": "Khoomani", "g": "Fruits", "s": "IFCT 2017 \u00b7 E005", "k": 315.7, "p": 3.17, "f": 0.74, "c": 72.63, "fb": 3.32, "kw": ""}, {"id": "IE006", "n": "Apricot, processed", "hi": "Khoomani", "g": "Fruits", "s": "IFCT 2017 \u00b7 E006", "k": 56.4, "p": 1.47, "f": 0.64, "c": 10.93, "fb": 0.59, "kw": ""}, {"id": "IE007", "n": "Avocado fruit", "hi": "Makhanphal", "g": "Fruits", "s": "IFCT 2017 \u00b7 E007", "k": 144.4, "p": 2.95, "f": 13.86, "c": 1.75, "fb": 6.69, "kw": ""}, {"id": "IE008", "n": "Bael fruit", "hi": "Bel", "g": "Fruits", "s": "IFCT 2017 \u00b7 E008", "k": 136.0, "p": 2.63, "f": 0.57, "c": 28.21, "fb": 6.31, "kw": ""}, {"id": "IE009", "n": "Banana, ripe, montham", "hi": "Kela", "g": "Fruits", "s": "IFCT 2017 \u00b7 E009", "k": 110.7, "p": 1.25, "f": 0.32, "c": 24.95, "fb": 2.21, "kw": ""}, {"id": "IE010", "n": "Banana, ripe, poovam", "hi": "Kela", "g": "Fruits", "s": "IFCT 2017 \u00b7 E010", "k": 106.4, "p": 1.49, "f": 0.35, "c": 23.41, "fb": 2.33, "kw": ""}, {"id": "IE011", "n": "Banana, ripe, red", "hi": "Kela", "g": "Fruits", "s": "IFCT 2017 \u00b7 E011", "k": 111.6, "p": 1.29, "f": 0.29, "c": 25.21, "fb": 1.98, "kw": ""}, {"id": "IE012", "n": "Banana, ripe, robusta", "hi": "Kela", "g": "Fruits", "s": "IFCT 2017 \u00b7 E012", "k": 105.2, "p": 1.23, "f": 0.33, "c": 23.63, "fb": 1.94, "kw": "kela", "nm": "Banana", "top": 1}, {"id": "IE013", "n": "Black berry", "hi": "Kala Jamun", "g": "Fruits", "s": "IFCT 2017 \u00b7 E013", "k": 54.3, "p": 0.92, "f": 0.63, "c": 10.64, "fb": 4.35, "kw": ""}, {"id": "IE014", "n": "Cherries, red", "hi": "Gilas", "g": "Fruits", "s": "IFCT 2017 \u00b7 E014", "k": 59.8, "p": 1.49, "f": 0.46, "c": 11.87, "fb": 2.12, "kw": ""}, {"id": "IE015", "n": "Currants, black", "hi": "Munakka", "g": "Fruits", "s": "IFCT 2017 \u00b7 E015", "k": 54.3, "p": 1.51, "f": 0.53, "c": 9.93, "fb": 4.07, "kw": ""}, {"id": "IE016", "n": "Custard apple", "hi": "Sharifa", "g": "Fruits", "s": "IFCT 2017 \u00b7 E016", "k": 98.9, "p": 1.62, "f": 0.67, "c": 20.38, "fb": 5.1, "kw": ""}, {"id": "IE017", "n": "Dates, dry, pale brown", "hi": "Chuhara", "g": "Fruits", "s": "IFCT 2017 \u00b7 E017", "k": 320.3, "p": 2.45, "f": 0.35, "c": 74.91, "fb": 8.95, "kw": ""}, {"id": "IE018", "n": "Dates, dry, dark brown", "hi": "Khajur", "g": "Fruits", "s": "IFCT 2017 \u00b7 E018", "k": 310.9, "p": 2.38, "f": 0.35, "c": 72.67, "fb": 9.1, "kw": "", "nm": "Dates (dry)", "top": 1}, {"id": "IE019", "n": "Dates, processed", "hi": "Khajur", "g": "Fruits", "s": "IFCT 2017 \u00b7 E019", "k": 286.1, "p": 1.18, "f": 0.41, "c": 67.95, "fb": 6.52, "kw": ""}, {"id": "IE020", "n": "Fig", "hi": "Anjeer", "g": "Fruits", "s": "IFCT 2017 \u00b7 E020", "k": 81.5, "p": 2.03, "f": 0.37, "c": 16.28, "fb": 4.64, "kw": ""}, {"id": "IE021", "n": "Goosberry", "hi": "Amla", "g": "Fruits", "s": "IFCT 2017 \u00b7 E021", "k": 23.7, "p": 0.34, "f": 0.16, "c": 4.39, "fb": 7.75, "kw": ""}, {"id": "IE022", "n": "Grapes, seeded, round, black", "hi": "Angoor", "g": "Fruits", "s": "IFCT 2017 \u00b7 E022", "k": 60.7, "p": 0.76, "f": 0.32, "c": 13.23, "fb": 1.35, "kw": ""}, {"id": "IE023", "n": "Grapes, seeded, round, green", "hi": "Angoor", "g": "Fruits", "s": "IFCT 2017 \u00b7 E023", "k": 56.2, "p": 0.77, "f": 0.29, "c": 12.19, "fb": 1.25, "kw": ""}, {"id": "IE024", "n": "Grapes, seeded, round, red", "hi": "Angoor", "g": "Fruits", "s": "IFCT 2017 \u00b7 E024", "k": 58.3, "p": 0.95, "f": 0.29, "c": 12.55, "fb": 1.28, "kw": ""}, {"id": "IE025", "n": "Grapes, seedless, oval, black", "hi": "Angoor", "g": "Fruits", "s": "IFCT 2017 \u00b7 E025", "k": 94.4, "p": 1.41, "f": 0.46, "c": 20.48, "fb": 1.64, "kw": ""}, {"id": "IE026", "n": "Grapes, seedless, round, green", "hi": "Angoor", "g": "Fruits", "s": "IFCT 2017 \u00b7 E026", "k": 53.5, "p": 0.62, "f": 0.26, "c": 11.81, "fb": 1.28, "kw": "", "nm": "Grapes (green)", "top": 1}, {"id": "IE027", "n": "Grapes, seedless, round, black", "hi": "Angoor", "g": "Fruits", "s": "IFCT 2017 \u00b7 E027", "k": 89.4, "p": 1.24, "f": 0.35, "c": 19.86, "fb": 1.15, "kw": ""}, {"id": "IE028", "n": "Guava, white flesh", "hi": "Amrud", "g": "Fruits", "s": "IFCT 2017 \u00b7 E028", "k": 32.3, "p": 1.44, "f": 0.32, "c": 5.13, "fb": 8.59, "kw": "amrood", "nm": "Guava", "top": 1}, {"id": "IE029", "n": "Guava, pink flesh", "hi": "Amrud", "g": "Fruits", "s": "IFCT 2017 \u00b7 E029", "k": 46.6, "p": 1.19, "f": 0.25, "c": 9.14, "fb": 7.39, "kw": "amrood"}, {"id": "IE030", "n": "Jack fruit, ripe", "hi": "Kathal", "g": "Fruits", "s": "IFCT 2017 \u00b7 E030", "k": 72.2, "p": 2.74, "f": 0.15, "c": 14.01, "fb": 3.62, "kw": ""}, {"id": "IE031", "n": "Jambu fruit, ripe", "hi": "Jamun", "g": "Fruits", "s": "IFCT 2017 \u00b7 E031", "k": 56.2, "p": 0.82, "f": 0.17, "c": 12.3, "fb": 3.07, "kw": ""}, {"id": "IE032", "n": "Karonda fruit", "hi": "Balalak, dindimi", "g": "Fruits", "s": "IFCT 2017 \u00b7 E032", "k": 33.7, "p": 1.15, "f": 1.67, "c": 2.87, "fb": 7.25, "kw": ""}, {"id": "IE033", "n": "Lemon, juice", "hi": "Nimbhu", "g": "Fruits", "s": "IFCT 2017 \u00b7 E033", "k": 36.6, "p": 0.41, "f": 0.75, "c": 0, "fb": 0, "kw": ""}, {"id": "IE034", "n": "Lime, sweet, pulp", "hi": "Mosambi", "g": "Fruits", "s": "IFCT 2017 \u00b7 E034", "k": 27.2, "p": 0.76, "f": 0.2, "c": 5.18, "fb": 2.07, "kw": "mosambi", "nm": "Mosambi", "top": 1}, {"id": "IE035", "n": "Litchi", "hi": "Lichi", "g": "Fruits", "s": "IFCT 2017 \u00b7 E035", "k": 53.8, "p": 0.99, "f": 0.26, "c": 11.41, "fb": 1.34, "kw": ""}, {"id": "IE036", "n": "Mango, ripe, banganapalli", "hi": "Aam (paka)", "g": "Fruits", "s": "IFCT 2017 \u00b7 E036", "k": 41.8, "p": 0.54, "f": 0.55, "c": 8.18, "fb": 1.88, "kw": "aam", "nm": "Mango", "top": 1}, {"id": "IE037", "n": "Mango, ripe, gulabkhas", "hi": "Aam (paka)", "g": "Fruits", "s": "IFCT 2017 \u00b7 E037", "k": 50.0, "p": 0.52, "f": 0.53, "c": 10.32, "fb": 1.67, "kw": ""}, {"id": "IE038", "n": "Mango, ripe, himsagar", "hi": "Aam (paka)", "g": "Fruits", "s": "IFCT 2017 \u00b7 E038", "k": 44.7, "p": 0.46, "f": 0.54, "c": 9.03, "fb": 1.55, "kw": ""}, {"id": "IE039", "n": "Mango, ripe, kesar", "hi": "Aam (paka)", "g": "Fruits", "s": "IFCT 2017 \u00b7 E039", "k": 55.2, "p": 0.54, "f": 0.57, "c": 11.36, "fb": 2.02, "kw": ""}, {"id": "IE040", "n": "Mango, ripe, neelam", "hi": "Aam (paka)", "g": "Fruits", "s": "IFCT 2017 \u00b7 E040", "k": 42.5, "p": 0.68, "f": 0.55, "c": 8.21, "fb": 1.77, "kw": ""}, {"id": "IE041", "n": "Mango, ripe, paheri", "hi": "Aam (paka)", "g": "Fruits", "s": "IFCT 2017 \u00b7 E041", "k": 44.9, "p": 0.68, "f": 0.58, "c": 8.67, "fb": 1.97, "kw": ""}, {"id": "IE042", "n": "Mango, ripe, totapari", "hi": "Aam (paka)", "g": "Fruits", "s": "IFCT 2017 \u00b7 E042", "k": 59.3, "p": 0.41, "f": 0.49, "c": 12.75, "fb": 1.73, "kw": ""}, {"id": "IE043", "n": "Mangosteen", "hi": "Mangustan", "g": "Fruits", "s": "IFCT 2017 \u00b7 E043", "k": 52.3, "p": 0.63, "f": 0.24, "c": 11.41, "fb": 1.87, "kw": ""}, {"id": "IE044", "n": "Manila tamarind", "hi": "Ganga imli/ Jangal jalebi", "g": "Fruits", "s": "IFCT 2017 \u00b7 E044", "k": 81.7, "p": 3.56, "f": 1.14, "c": 13.54, "fb": 4.4, "kw": ""}, {"id": "IE045", "n": "Musk melon, orange flesh", "hi": "Kharbooja", "g": "Fruits", "s": "IFCT 2017 \u00b7 E045", "k": 23.2, "p": 0.42, "f": 0.35, "c": 4.24, "fb": 1.51, "kw": ""}, {"id": "IE046", "n": "Musk melon, yellow flesh", "hi": "Kharbooja", "g": "Fruits", "s": "IFCT 2017 \u00b7 E046", "k": 27.7, "p": 0.53, "f": 0.26, "c": 5.4, "fb": 1.49, "kw": ""}, {"id": "IE047", "n": "Orange, pulp", "hi": "Santra", "g": "Fruits", "s": "IFCT 2017 \u00b7 E047", "k": 37.3, "p": 0.7, "f": 0.13, "c": 7.92, "fb": 1.29, "kw": "santra", "nm": "Orange", "top": 1}, {"id": "IE048", "n": "Palm fruit, tender", "hi": "Tar", "g": "Fruits", "s": "IFCT 2017 \u00b7 E048", "k": 24.1, "p": 0.5, "f": 0.12, "c": 4.92, "fb": 2.4, "kw": ""}, {"id": "IE049", "n": "Papaya, ripe", "hi": "Papita", "g": "Fruits", "s": "IFCT 2017 \u00b7 E049", "k": 23.9, "p": 0.42, "f": 0.16, "c": 4.61, "fb": 2.83, "kw": "papita", "nm": "Papaya", "top": 1}, {"id": "IE050", "n": "Peach", "hi": "Aroo", "g": "Fruits", "s": "IFCT 2017 \u00b7 E050", "k": 40.2, "p": 0.86, "f": 0.37, "c": 7.82, "fb": 2.13, "kw": ""}, {"id": "IE051", "n": "Pear", "hi": "Nashpati", "g": "Fruits", "s": "IFCT 2017 \u00b7 E051", "k": 37.5, "p": 0.36, "f": 0.27, "c": 8.09, "fb": 4.48, "kw": "nashpati", "nm": "Pear", "top": 1}, {"id": "IE052", "n": "Phalsa", "hi": "Falsa", "g": "Fruits", "s": "IFCT 2017 \u00b7 E052", "k": 71.5, "p": 1.66, "f": 0.14, "c": 15.09, "fb": 4.54, "kw": ""}, {"id": "IE053", "n": "Pineapple", "hi": "Ananas", "g": "Fruits", "s": "IFCT 2017 \u00b7 E053", "k": 43.0, "p": 0.52, "f": 0.16, "c": 9.42, "fb": 3.46, "kw": "ananas", "nm": "Pineapple", "top": 1}, {"id": "IE054", "n": "Plum", "hi": "Alubokhara", "g": "Fruits", "s": "IFCT 2017 \u00b7 E054", "k": 56.9, "p": 0.64, "f": 0.4, "c": 12.1, "fb": 2.07, "kw": ""}, {"id": "IE055", "n": "Pomegranate, maroon seeds", "hi": "Anar", "g": "Fruits", "s": "IFCT 2017 \u00b7 E055", "k": 54.7, "p": 1.33, "f": 0.15, "c": 11.58, "fb": 2.83, "kw": "anaar", "nm": "Pomegranate", "top": 1}, {"id": "IE056", "n": "Pummelo", "hi": "Chakotra", "g": "Fruits", "s": "IFCT 2017 \u00b7 E056", "k": 50.2, "p": 0.68, "f": 0.42, "c": 10.64, "fb": 0.8, "kw": ""}, {"id": "IE057", "n": "Raisins, dried, black", "hi": "Kishmish", "g": "Fruits", "s": "IFCT 2017 \u00b7 E057", "k": 305.7, "p": 2.57, "f": 0.34, "c": 71.29, "fb": 3.92, "kw": ""}, {"id": "IE058", "n": "Raisins, dried, golden", "hi": "Kishmish", "g": "Fruits", "s": "IFCT 2017 \u00b7 E058", "k": 296.6, "p": 2.76, "f": 0.35, "c": 68.79, "fb": 4.56, "kw": ""}, {"id": "IE059", "n": "Rambutan", "hi": "Rambutan.", "g": "Fruits", "s": "IFCT 2017 \u00b7 E059", "k": 73.1, "p": 0.68, "f": 0.16, "c": 16.84, "fb": 1.02, "kw": ""}, {"id": "IE060", "n": "Sapota", "hi": "Chiku", "g": "Fruits", "s": "IFCT 2017 \u00b7 E060", "k": 73.4, "p": 0.92, "f": 1.26, "c": 13.9, "fb": 9.6, "kw": "chiku", "nm": "Chiku", "top": 1}, {"id": "IE061", "n": "Soursop", "hi": "Shul-ram fal", "g": "Fruits", "s": "IFCT 2017 \u00b7 E061", "k": 62.1, "p": 0.74, "f": 0.94, "c": 11.94, "fb": 4.95, "kw": ""}, {"id": "IE062", "n": "Star fruit", "hi": "Kazmal/Kamrakh", "g": "Fruits", "s": "IFCT 2017 \u00b7 E062", "k": 26.3, "p": 0.79, "f": 0.39, "c": 4.51, "fb": 2.81, "kw": ""}, {"id": "IE063", "n": "Strawberry", "hi": "", "g": "Fruits", "s": "IFCT 2017 \u00b7 E063", "k": 24.6, "p": 0.97, "f": 0.56, "c": 3.4, "fb": 2.5, "kw": "", "nm": "Strawberry", "top": 1}, {"id": "IE064", "n": "Tamarind, pulp", "hi": "Imli", "g": "Fruits", "s": "IFCT 2017 \u00b7 E064", "k": 288.5, "p": 2.92, "f": 0.15, "c": 67.35, "fb": 5.31, "kw": ""}, {"id": "IE065", "n": "Water melon, dark green (sugar baby)", "hi": "Tarbuj", "g": "Fruits", "s": "IFCT 2017 \u00b7 E065", "k": 20.3, "p": 0.6, "f": 0.16, "c": 3.86, "fb": 0.7, "kw": "tarbooz", "nm": "Watermelon", "top": 1}, {"id": "IE066", "n": "Water melon, pale green", "hi": "Tarbuj", "g": "Fruits", "s": "IFCT 2017 \u00b7 E066", "k": 16.7, "p": 0.59, "f": 0.16, "c": 3.02, "fb": 0.78, "kw": "tarbooz"}, {"id": "IE067", "n": "Wood Apple", "hi": "Kaith", "g": "Fruits", "s": "IFCT 2017 \u00b7 E067", "k": 78.2, "p": 3.14, "f": 3.62, "c": 7.52, "fb": 5.21, "kw": ""}, {"id": "IE068", "n": "Zizyphus", "hi": "Ber", "g": "Fruits", "s": "IFCT 2017 \u00b7 E068", "k": 48.8, "p": 1.34, "f": 0.35, "c": 9.4, "fb": 3.73, "kw": ""}, {"id": "IF001", "n": "Beet root", "hi": "Chukandar", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F001", "k": 35.6, "p": 1.95, "f": 0.14, "c": 6.18, "fb": 3.31, "kw": "chukandar", "nm": "Beetroot", "top": 1}, {"id": "IF002", "n": "Carrot, orange", "hi": "Gajar", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F002", "k": 33.2, "p": 0.95, "f": 0.47, "c": 5.55, "fb": 4.18, "kw": "gajar", "nm": "Carrot", "top": 1}, {"id": "IF003", "n": "Carrot, red", "hi": "Gajar", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F003", "k": 38.2, "p": 1.04, "f": 0.47, "c": 6.71, "fb": 4.49, "kw": "gajar"}, {"id": "IF004", "n": "Colocasia", "hi": "Arwi", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F004", "k": 88.9, "p": 3.31, "f": 0.17, "c": 17.85, "fb": 3.22, "kw": ""}, {"id": "IF005", "n": "Lotus root", "hi": "Kamal gatta, Kamal kakdi", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F005", "k": 79.3, "p": 1.94, "f": 0.93, "c": 14.67, "fb": 4.7, "kw": ""}, {"id": "IF006", "n": "Potato, brown skin, big", "hi": "Alu", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F006", "k": 69.8, "p": 1.54, "f": 0.23, "c": 14.89, "fb": 1.71, "kw": "aloo", "nm": "Potato", "top": 1}, {"id": "IF007", "n": "Potato, brown skin, small", "hi": "Alu", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F007", "k": 60.9, "p": 1.35, "f": 0.22, "c": 12.9, "fb": 1.69, "kw": "aloo"}, {"id": "IF008", "n": "Potato, red skin", "hi": "Alu", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F008", "k": 73.1, "p": 1.83, "f": 0.22, "c": 15.43, "fb": 1.68, "kw": "aloo"}, {"id": "IF009", "n": "Radish, elongate, red skin", "hi": "Muli", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F009", "k": 32.0, "p": 0.67, "f": 0.13, "c": 6.71, "fb": 2.46, "kw": ""}, {"id": "IF010", "n": "Radish, elongate, white skin", "hi": "Muli", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F010", "k": 32.3, "p": 0.77, "f": 0.15, "c": 6.56, "fb": 2.65, "kw": "mooli", "nm": "Mooli", "top": 1}, {"id": "IF011", "n": "Radish, round, red skin", "hi": "Muli", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F011", "k": 31.1, "p": 0.89, "f": 0.16, "c": 6.07, "fb": 2.29, "kw": ""}, {"id": "IF012", "n": "Radish, round, white skin", "hi": "Muli", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F012", "k": 30.8, "p": 0.8, "f": 0.14, "c": 6.13, "fb": 2.37, "kw": ""}, {"id": "IF013", "n": "Sweet potato, brown skin", "hi": "Shakarkand", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F013", "k": 109.0, "p": 1.33, "f": 0.26, "c": 24.25, "fb": 3.99, "kw": "shakarkandi", "nm": "Sweet potato", "top": 1}, {"id": "IF014", "n": "Sweet potato, pink skin", "hi": "Shakarkand", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F014", "k": 108.0, "p": 1.27, "f": 0.33, "c": 23.93, "fb": 3.94, "kw": ""}, {"id": "IF015", "n": "Tapioca", "hi": "Simla alu", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F015", "k": 79.8, "p": 1.03, "f": 0.2, "c": 17.81, "fb": 4.61, "kw": ""}, {"id": "IF016", "n": "Water Chestnut", "hi": "", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F016", "k": 95.6, "p": 0.86, "f": 0.37, "c": 21.46, "fb": 3.02, "kw": ""}, {"id": "IF017", "n": "Yam, elephant", "hi": "Zimikandha", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F017", "k": 84.4, "p": 2.56, "f": 0.14, "c": 17.46, "fb": 4.17, "kw": ""}, {"id": "IF018", "n": "Yam, ordinary", "hi": "Sooran", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F018", "k": 83.4, "p": 2.18, "f": 0.17, "c": 17.65, "fb": 4.08, "kw": ""}, {"id": "IF019", "n": "Yam, wild", "hi": "Suaralu", "g": "Roots and Tubers", "s": "IFCT 2017 \u00b7 F019", "k": 102.8, "p": 3.07, "f": 0.3, "c": 20.95, "fb": 4.57, "kw": ""}, {"id": "IG008", "n": "Chillies, green - all varieties", "hi": "Hara Mirchi", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G008", "k": 42.3, "p": 2.36, "f": 0.72, "c": 5.86, "fb": 4.77, "kw": "hari mirch", "nm": "Green chilli", "top": 1}, {"id": "IG009", "n": "Coriander leaves", "hi": "Hara dhania", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G009", "k": 31.1, "p": 3.52, "f": 0.7, "c": 1.93, "fb": 4.66, "kw": "dhaniya", "nm": "Coriander leaves", "top": 1}, {"id": "IG010", "n": "Curry leaves", "hi": "Gandhela", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G010", "k": 63.6, "p": 7.41, "f": 1.06, "c": 4.51, "fb": 16.83, "kw": ""}, {"id": "IG011", "n": "Garlic, big clove", "hi": "Lehsan", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G011", "k": 123.8, "p": 6.92, "f": 0.16, "c": 21.93, "fb": 5.22, "kw": "lahsun", "nm": "Garlic", "top": 1}, {"id": "IG012", "n": "Garlic, small clove", "hi": "Lehsan", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G012", "k": 122.8, "p": 6.75, "f": 0.14, "c": 21.84, "fb": 5.47, "kw": "lahsun"}, {"id": "IG013", "n": "Garlic, single clove, Kashmir", "hi": "Lehsan", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G013", "k": 125.0, "p": 6.12, "f": 0.16, "c": 23.46, "fb": 4.01, "kw": ""}, {"id": "IG014", "n": "Ginger, fresh", "hi": "Adrak", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G014", "k": 55.0, "p": 2.22, "f": 0.85, "c": 8.97, "fb": 5.36, "kw": "adrak", "nm": "Ginger", "top": 1}, {"id": "IG015", "n": "Mango ginger", "hi": "Aam adhrak", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G015", "k": 42.3, "p": 1.45, "f": 0.7, "c": 6.98, "fb": 4.74, "kw": ""}, {"id": "IG016", "n": "Mint leaves", "hi": "Pudina", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G016", "k": 37.0, "p": 4.66, "f": 0.65, "c": 2.39, "fb": 5.89, "kw": "pudina"}, {"id": "IG017", "n": "Onion, big", "hi": "Pyaz", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G017", "k": 48.0, "p": 1.5, "f": 0.24, "c": 9.56, "fb": 2.45, "kw": "pyaz pyaaz kanda", "nm": "Onion", "top": 1}, {"id": "IG018", "n": "Onion, small", "hi": "Pyaaz Kali", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G018", "k": 56.6, "p": 1.82, "f": 0.16, "c": 11.58, "fb": 1.16, "kw": "pyaz"}, {"id": "IG019", "n": "Asafoetida", "hi": "Hing", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G019", "k": 331.5, "p": 6.34, "f": 1.26, "c": 71.95, "fb": 5.13, "kw": ""}, {"id": "IG020", "n": "Cardamom, green", "hi": "Elaychi", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G020", "k": 255.0, "p": 8.1, "f": 2.6, "c": 47.76, "fb": 23.1, "kw": ""}, {"id": "IG021", "n": "Cardamom, black", "hi": "Badi elaychi", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G021", "k": 270.6, "p": 6.69, "f": 2.8, "c": 52.53, "fb": 23.46, "kw": ""}, {"id": "IG022", "n": "Chillies, red", "hi": "Mirchi", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G022", "k": 236.6, "p": 12.69, "f": 6.4, "c": 29.46, "fb": 31.15, "kw": ""}, {"id": "IG023", "n": "Cloves", "hi": "Lavang", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G023", "k": 186.7, "p": 5.86, "f": 8.41, "c": 18.73, "fb": 34.52, "kw": ""}, {"id": "IG024", "n": "Coriander seeds", "hi": "Dhania", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G024", "k": 268.9, "p": 10.66, "f": 17.47, "c": 12.98, "fb": 44.81, "kw": ""}, {"id": "IG025", "n": "Cumin seeds", "hi": "Jira", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G025", "k": 304.5, "p": 13.91, "f": 16.64, "c": 22.62, "fb": 30.35, "kw": ""}, {"id": "IG026", "n": "Fenugreek seeds", "hi": "Methi", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G026", "k": 234.9, "p": 25.41, "f": 5.72, "c": 10.57, "fb": 47.55, "kw": ""}, {"id": "IG027", "n": "Mace", "hi": "Avithri", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G027", "k": 355.6, "p": 6.24, "f": 24.41, "c": 26.51, "fb": 20.31, "kw": ""}, {"id": "IG028", "n": "Nutmeg", "hi": "Jaiphal", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G028", "k": 463.7, "p": 6.3, "f": 36.52, "c": 27.64, "fb": 11.99, "kw": ""}, {"id": "IG029", "n": "Omum", "hi": "Ajwan", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G029", "k": 357.3, "p": 15.89, "f": 21.11, "c": 24.53, "fb": 20.58, "kw": ""}, {"id": "IG030", "n": "Pippali", "hi": "Pipli", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G030", "k": 216.5, "p": 10.53, "f": 2.27, "c": 35.7, "fb": 34.14, "kw": ""}, {"id": "IG031", "n": "Pepper, black", "hi": "Kalimirchi", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G031", "k": 217.5, "p": 10.12, "f": 2.74, "c": 36.22, "fb": 33.16, "kw": ""}, {"id": "IG032", "n": "Poppy seeds", "hi": "Postdana", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G032", "k": 422.6, "p": 20.31, "f": 30.38, "c": 12.37, "fb": 26.68, "kw": ""}, {"id": "IG033", "n": "Turmeric powder", "hi": "Haldi", "g": "Condiments and Spices", "s": "IFCT 2017 \u00b7 G033", "k": 280.6, "p": 7.66, "f": 5.03, "c": 49.22, "fb": 21.38, "kw": ""}, {"id": "IH001", "n": "Almond", "hi": "Badam", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H001", "k": 609.2, "p": 18.41, "f": 58.49, "c": 3.04, "fb": 13.06, "kw": "badam", "nm": "Almonds", "top": 1}, {"id": "IH005", "n": "Cashew nut", "hi": "Kaju", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H005", "k": 582.7, "p": 18.78, "f": 45.2, "c": 25.46, "fb": 3.86, "kw": "kaju", "nm": "Cashews", "top": 1}, {"id": "IH006", "n": "Coconut, kernal, dry", "hi": "Nariyal", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H006", "k": 624.0, "p": 7.27, "f": 63.26, "c": 8.01, "fb": 15.88, "kw": "nariyal"}, {"id": "IH007", "n": "Coconut, kernel, fresh", "hi": "Nariyal", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H007", "k": 408.9, "p": 3.84, "f": 41.38, "c": 6.3, "fb": 10.42, "kw": "nariyal"}, {"id": "IH008", "n": "Garden cress, seeds", "hi": "Halim", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H008", "k": 445.3, "p": 23.36, "f": 23.74, "c": 33.66, "fb": 8.27, "kw": ""}, {"id": "IH009", "n": "Gingelly seeds, black", "hi": "Til", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H009", "k": 507.6, "p": 19.17, "f": 43.1, "c": 10.29, "fb": 17.16, "kw": ""}, {"id": "IH010", "n": "Gingelly seeds, brown", "hi": "Til", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H010", "k": 516.5, "p": 21.61, "f": 43.22, "c": 9.76, "fb": 17.21, "kw": ""}, {"id": "IH011", "n": "Gingelly seeds, white", "hi": "Til", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H011", "k": 519.6, "p": 21.7, "f": 43.05, "c": 10.83, "fb": 16.99, "kw": "til", "nm": "Til (sesame)", "top": 1}, {"id": "IH012", "n": "Ground nut", "hi": "Moog phali", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H012", "k": 520.1, "p": 23.65, "f": 39.63, "c": 17.27, "fb": 10.38, "kw": "moongfali peanut", "nm": "Peanuts", "top": 1}, {"id": "IH013", "n": "Mustard seeds", "hi": "Rai", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H013", "k": 509.6, "p": 19.51, "f": 40.19, "c": 16.8, "fb": 14.1, "kw": ""}, {"id": "IH014", "n": "Linseeds", "hi": "Alsi", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H014", "k": 443.8, "p": 18.55, "f": 35.67, "c": 10.99, "fb": 26.17, "kw": "alsi flax", "nm": "Flaxseeds", "top": 1}, {"id": "IH015", "n": "Niger seeds, black", "hi": "Kala til", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H015", "k": 512.4, "p": 18.92, "f": 38.61, "c": 22.98, "fb": 10.93, "kw": ""}, {"id": "IH016", "n": "Niger seeds, gray", "hi": "Kala til", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H016", "k": 508.6, "p": 18.34, "f": 39.53, "c": 20.59, "fb": 10.96, "kw": ""}, {"id": "IH017", "n": "Pine seed", "hi": "Chilgoza", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H017", "k": 594.2, "p": 12.55, "f": 48.79, "c": 26.77, "fb": 3.79, "kw": ""}, {"id": "IH018", "n": "Pistachio nuts", "hi": "Pista", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H018", "k": 539.4, "p": 23.35, "f": 42.49, "c": 15.82, "fb": 10.64, "kw": "pista", "nm": "Pista", "top": 1}, {"id": "IH019", "n": "Safflower seeds", "hi": "Kardi", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H019", "k": 473.5, "p": 17.66, "f": 30.87, "c": 30.18, "fb": 13.49, "kw": ""}, {"id": "IH020", "n": "Sunflower seeds", "hi": "Surya mukhi", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H020", "k": 586.3, "p": 23.53, "f": 51.85, "c": 6.85, "fb": 10.8, "kw": ""}, {"id": "IH021", "n": "Walnut", "hi": "Akhrot", "g": "Nuts and Oil Seeds", "s": "IFCT 2017 \u00b7 H021", "k": 671.4, "p": 14.92, "f": 64.27, "c": 10.14, "fb": 5.39, "kw": "akhrot", "nm": "Walnuts", "top": 1}, {"id": "II001", "n": "Jaggery, cane", "hi": "Gud", "g": "Sugars", "s": "IFCT 2017 \u00b7 I001", "k": 353.7, "p": 1.85, "f": 0.16, "c": 84.87, "fb": 0, "kw": "gud", "nm": "Jaggery (gud)", "top": 1}, {"id": "II002", "n": "Sugarcane, juice", "hi": "Ganne-ka-ras", "g": "Sugars", "s": "IFCT 2017 \u00b7 I002", "k": 57.8, "p": 0.16, "f": 0.4, "c": 13.11, "fb": 0.56, "kw": ""}, {"id": "IJ001", "n": "Button mushroom, fresh", "hi": "", "g": "Mushrooms", "s": "IFCT 2017 \u00b7 J001", "k": 27.5, "p": 3.68, "f": 0.42, "c": 1.98, "fb": 3.11, "kw": "", "nm": "Mushroom", "top": 1}, {"id": "IJ002", "n": "Chicken mushroom, fresh", "hi": "", "g": "Mushrooms", "s": "IFCT 2017 \u00b7 J002", "k": 21.3, "p": 1.84, "f": 0.25, "c": 2.76, "fb": 1.99, "kw": ""}, {"id": "IJ003", "n": "Shiitake mushroom, fresh", "hi": "", "g": "Mushrooms", "s": "IFCT 2017 \u00b7 J003", "k": 58.1, "p": 3.19, "f": 0.76, "c": 8.98, "fb": 3.02, "kw": ""}, {"id": "IJ004", "n": "Oyster mushroom, dried", "hi": "", "g": "Mushrooms", "s": "IFCT 2017 \u00b7 J004", "k": 243.5, "p": 19.04, "f": 2.86, "c": 33.07, "fb": 39.12, "kw": ""}, {"id": "IL001", "n": "Milk, whole, Buffalo", "hi": "Bhains ka dhood", "g": "Milk and Milk Products", "s": "IFCT 2017 \u00b7 L001", "k": 107.3, "p": 3.68, "f": 6.58, "c": 8.39, "fb": 0, "kw": "doodh bhains", "nm": "Buffalo milk", "top": 1}, {"id": "IL002", "n": "Milk, whole, Cow", "hi": "Gai ka doodh", "g": "Milk and Milk Products", "s": "IFCT 2017 \u00b7 L002", "k": 72.9, "p": 3.26, "f": 4.48, "c": 4.94, "fb": 0, "kw": "doodh", "nm": "Cow milk (full cream)", "top": 1}, {"id": "IL003", "n": "Paneer", "hi": "Chhena", "g": "Milk and Milk Products", "s": "IFCT 2017 \u00b7 L003", "k": 257.9, "p": 18.86, "f": 14.78, "c": 12.41, "fb": 0, "kw": "paneer", "nm": "Paneer (full fat)", "top": 1}, {"id": "IL004", "n": "Khoa", "hi": "", "g": "Milk and Milk Products", "s": "IFCT 2017 \u00b7 L004", "k": 316.0, "p": 16.34, "f": 20.62, "c": 16.53, "fb": 0, "kw": ""}, {"id": "IM001", "n": "Egg, poultry, whole, raw", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M001", "k": 134.8, "p": 13.28, "f": 9.15, "c": 0, "fb": 0, "kw": "anda ande", "nm": "Egg (whole)", "top": 1}, {"id": "IM002", "n": "Egg, poultry, white, raw", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M002", "k": 44.7, "p": 10.84, "f": 0.06, "c": 0, "fb": 0, "kw": "anda safedi", "nm": "Egg white", "top": 1}, {"id": "IM003", "n": "Egg, poultry, yolk, raw", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M003", "k": 296.8, "p": 15.74, "f": 26.34, "c": 0, "fb": 0, "kw": "", "nm": "Egg yolk", "top": 1}, {"id": "IM004", "n": "Egg, poultry, whole, boiled", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M004", "k": 147.7, "p": 13.43, "f": 10.54, "c": 0, "fb": 0, "kw": "anda ubla boiled"}, {"id": "IM005", "n": "Egg, poultry, white, boiled", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M005", "k": 52.6, "p": 12.37, "f": 0.26, "c": 0, "fb": 0, "kw": ""}, {"id": "IM006", "n": "Egg, poultry, yolk, boiled", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M006", "k": 308.3, "p": 16.13, "f": 27.46, "c": 0, "fb": 0, "kw": ""}, {"id": "IM007", "n": "Egg, poultry, omlet", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M007", "k": 169.7, "p": 16.53, "f": 11.6, "c": 0, "fb": 0, "kw": "omelette"}, {"id": "IM008", "n": "Egg, country hen, whole, raw", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M008", "k": 168.3, "p": 13.14, "f": 13.0, "c": 0, "fb": 0, "kw": ""}, {"id": "IM009", "n": "Egg, country hen, whole, boiled", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M009", "k": 183.3, "p": 14.43, "f": 14.1, "c": 0, "fb": 0, "kw": ""}, {"id": "IM010", "n": "Egg, country hen, omlet", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M010", "k": 204.3, "p": 14.8, "f": 16.3, "c": 0, "fb": 0, "kw": ""}, {"id": "IM011", "n": "Egg, duck, whole, boiled", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M011", "k": 176.4, "p": 13.8, "f": 13.61, "c": 0, "fb": 0, "kw": ""}, {"id": "IM012", "n": "Egg, duck, whole, raw", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M012", "k": 181.6, "p": 14.6, "f": 13.83, "c": 0, "fb": 0, "kw": ""}, {"id": "IM013", "n": "Egg, duck, whole, omlet", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M013", "k": 192.2, "p": 15.1, "f": 14.8, "c": 0, "fb": 0, "kw": ""}, {"id": "IM014", "n": "Egg, quial, whole, raw", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M014", "k": 151.8, "p": 12.39, "f": 11.46, "c": 0, "fb": 0, "kw": ""}, {"id": "IM015", "n": "Egg, quial, whole, boiled", "hi": "", "g": "Egg and Egg Products", "s": "IFCT 2017 \u00b7 M015", "k": 154.6, "p": 13.03, "f": 11.5, "c": 0, "fb": 0, "kw": ""}, {"id": "IT001", "n": "Coconut oil", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T001 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.0, "p": 0, "f": 100.0, "c": 0, "fb": 0, "kw": ""}, {"id": "IT002", "n": "Corn oil", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T002 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.1, "p": 0, "f": 100.01, "c": 0, "fb": 0, "kw": ""}, {"id": "IT003", "n": "Cotton seed oil", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T003 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 899.9, "p": 0, "f": 99.99, "c": 0, "fb": 0, "kw": ""}, {"id": "IT004", "n": "Gingelly oil", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T004 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.0, "p": 0, "f": 100.0, "c": 0, "fb": 0, "kw": ""}, {"id": "IT005", "n": "Groundnut oil", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T005 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.0, "p": 0, "f": 100.0, "c": 0, "fb": 0, "kw": "moongfali tel", "nm": "Groundnut oil", "top": 1}, {"id": "IT006", "n": "Mustard oil", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T006 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.0, "p": 0, "f": 100.0, "c": 0, "fb": 0, "kw": "sarson tel", "nm": "Mustard oil", "top": 1}, {"id": "IT007", "n": "Palm oil", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T007 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.0, "p": 0, "f": 100.0, "c": 0, "fb": 0, "kw": ""}, {"id": "IT008", "n": "Rice bran oil", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T008 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.0, "p": 0, "f": 100.0, "c": 0, "fb": 0, "kw": "rice bran", "nm": "Rice bran oil", "top": 1}, {"id": "IT009", "n": "Safflower oil", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T009 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.1, "p": 0, "f": 100.01, "c": 0, "fb": 0, "kw": ""}, {"id": "IT010", "n": "Safflower oil (blended)", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T010 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.0, "p": 0, "f": 100.0, "c": 0, "fb": 0, "kw": ""}, {"id": "IT011", "n": "Soyabean oil", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T011 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.0, "p": 0, "f": 100.0, "c": 0, "fb": 0, "kw": "", "nm": "Soybean oil", "top": 1}, {"id": "IT012", "n": "Sunflower oil", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T012 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.0, "p": 0, "f": 100.0, "c": 0, "fb": 0, "kw": "sunflower", "nm": "Sunflower oil", "top": 1}, {"id": "IT013", "n": "Ghee", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T013 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.0, "p": 0, "f": 100.0, "c": 0, "fb": 0, "kw": "ghee", "nm": "Ghee", "top": 1}, {"id": "IT014", "n": "Vanaspati", "hi": "", "g": "Edible Oils and Fats", "s": "IFCT 2017 \u00b7 T014 \u00b7 energy = 9 kcal \u00d7 fat g (IFCT gives no energy)", "k": 900.0, "p": 0, "f": 100.0, "c": 0, "fb": 0, "kw": ""}, {"id": "U169705", "n": "Oats (rolled, dry)", "hi": "", "g": "Cereals and Millets", "s": "USDA SR Legacy \u00b7 FDC 169705 (Oats)", "k": 389.1, "p": 16.89, "f": 6.9, "c": 55.67, "fb": 10.6, "kw": "oats jai", "nm": "Oats", "top": 1}, {"id": "U172688", "n": "Bread, whole-wheat", "hi": "", "g": "Cereals and Millets", "s": "USDA SR Legacy \u00b7 FDC 172688 (Bread, whole-wheat)", "k": 252.2, "p": 12.45, "f": 3.5, "c": 36.72, "fb": 6, "kw": "brown bread atta bread", "nm": "Brown bread", "top": 1}, {"id": "U167532", "n": "Bread, white", "hi": "", "g": "Cereals and Millets", "s": "USDA SR Legacy \u00b7 FDC 167532 (Bread, white wheat)", "k": 237.6, "p": 10.66, "f": 2.15, "c": 34.7, "fb": 9.2, "kw": "", "nm": "White bread", "top": 1}, {"id": "U168927", "n": "Pasta, dry", "hi": "", "g": "Cereals and Millets", "s": "USDA SR Legacy \u00b7 FDC 168927 (Pasta, dry, unenriched)", "k": 371.2, "p": 13.04, "f": 1.51, "c": 71.47, "fb": 3.2, "kw": ""}, {"id": "U172470", "n": "Peanut butter, smooth, no salt", "hi": "", "g": "Nuts and Oil Seeds", "s": "USDA SR Legacy \u00b7 FDC 172470 (Peanut butter, smooth style, without salt)", "k": 597.8, "p": 22.21, "f": 51.36, "c": 17.31, "fb": 5, "kw": "", "nm": "Peanut butter", "top": 1}, {"id": "U170554", "n": "Chia seeds", "hi": "", "g": "Nuts and Oil Seeds", "s": "USDA SR Legacy \u00b7 FDC 170554 (Chia seeds)", "k": 486.1, "p": 16.54, "f": 30.74, "c": 7.72, "fb": 34.4, "kw": "", "nm": "Chia seeds", "top": 1}, {"id": "U172475", "n": "Tofu, firm", "hi": "", "g": "Grain Legumes", "s": "USDA SR Legacy \u00b7 FDC 172475 (Tofu, firm, prepared with calcium sulfate)", "k": 144.1, "p": 17.27, "f": 8.72, "c": 0.48, "fb": 2.3, "kw": "", "nm": "Tofu", "top": 1}, {"id": "U169330", "n": "Broccoli", "hi": "", "g": "Other Vegetables", "s": "USDA SR Legacy \u00b7 FDC 169330 (Broccoli, flower clusters)", "k": 28.2, "p": 2.98, "f": 0.35, "c": 2.76, "fb": 2.3, "kw": "", "nm": "Broccoli", "top": 1}, {"id": "U167959", "n": "Popcorn, air-popped", "hi": "", "g": "Cereals and Millets", "s": "USDA SR Legacy \u00b7 FDC 167959 (Popcorn, air-popped)", "k": 386.7, "p": 12.94, "f": 4.54, "c": 63.28, "fb": 14.5, "kw": "", "nm": "Popcorn", "top": 1}, {"id": "U170273", "n": "Dark chocolate 70-85%", "hi": "", "g": "Sugars", "s": "USDA SR Legacy \u00b7 FDC 170273 (Chocolate, dark, 70-85% cacao solids)", "k": 598.5, "p": 7.79, "f": 42.63, "c": 34.99, "fb": 10.9, "kw": "", "nm": "Dark chocolate", "top": 1}, {"id": "U169655", "n": "Sugar, white", "hi": "", "g": "Sugars", "s": "USDA SR Legacy \u00b7 FDC 169655 (Sugars, granulated)", "k": 386.7, "p": 0, "f": 0, "c": 99.97, "fb": 0, "kw": "cheeni", "nm": "Sugar", "top": 1}, {"id": "U171890", "n": "Black coffee, brewed", "hi": "", "g": "Beverages", "s": "USDA SR Legacy \u00b7 FDC 171890 (Coffee, brewed, prepared with tap water)", "k": 0.5, "p": 0.12, "f": 0.02, "c": 0.12, "fb": 0, "kw": "coffee", "nm": "Black coffee", "top": 1}, {"id": "U171284", "n": "Yogurt, plain, whole milk", "hi": "Dahi", "g": "Milk and Milk Products", "s": "USDA SR Legacy \u00b7 FDC 171284 (Yogurt, plain, whole milk)", "k": 61.0, "p": 3.47, "f": 3.25, "c": 4.66, "fb": 0, "kw": "dahi curd yogurt yoghurt", "nm": "Curd / dahi (full-cream milk)", "top": 1}, {"id": "U171304", "n": "Yogurt, Greek, plain, whole milk", "hi": "Hung curd", "g": "Milk and Milk Products", "s": "USDA SR Legacy \u00b7 FDC 171304 (Yogurt, Greek, plain, whole milk)", "k": 97.0, "p": 9.0, "f": 5.0, "c": 3.98, "fb": 0, "kw": "greek yogurt yoghurt hung curd dahi", "nm": "Greek yoghurt, plain", "top": 1}, {"id": "LB_taaza", "n": "Toned milk, Amul Taaza", "hi": "Doodh", "g": "Milk and Milk Products", "s": "Label values \u00b7 Amul Taaza toned milk, per 100 ml (1 ml counted as 1 g)", "k": 58, "p": 3.0, "f": 3.0, "c": 4.8, "fb": 0, "kw": "toned milk doodh amul taaza", "nm": "Toned milk (Amul Taaza)", "top": 1}, {"id": "LB_slim", "n": "Skimmed milk, Amul Slim & Trim", "hi": "Doodh", "g": "Milk and Milk Products", "s": "Label values \u00b7 Amul Slim & Trim, per 100 g (amul.com)", "k": 45.9, "p": 3.1, "f": 1.5, "c": 5.0, "fb": 0, "kw": "skimmed skim milk slim trim doodh amul", "nm": "Skimmed milk (Amul Slim & Trim)", "top": 1}, {"id": "LB_nutrela", "n": "Soya chunks, Nutrela", "hi": "Soya badi", "g": "Grain Legumes", "s": "Label values \u00b7 Nutrela soya chunks, per 100 g dry (via Open Food Facts)", "k": 354, "p": 53, "f": 0.8, "c": 34, "fb": 13.3, "kw": "soya chunks nutrela soy badi meal maker", "nm": "Soya chunks (dry)", "top": 1}];
+const EXTRA=[{id:'U173410',n:'Butter, salted',hi:'makhan',g:'Edible Oils and Fats',s:'USDA SR Legacy · FDC 173410 (Butter, salted)',k:717,p:0.85,f:81.11,c:0.06,fb:0,kw:'butter makhan amul',nm:'Butter',top:1}];
+const COOK={IA013:3,IA014:3,IA015:3,IB001:3,IB003:3,IB010:3,IB011:3,IB013:3,IB021:3,IB002:2.5,IB020:2.5,IA011:2,IA021:3,IA022:3}; /* cooked weight ÷ raw weight: rough estimates, editable */
+const PIECES={IM001:[50,'egg'],IM004:[50,'egg'],IA019:[30,'roti'],U172688:[25,'slice'],U167532:[25,'slice'],IE012:[100,'banana'],IE001:[150,'apple']}; /* rough piece weights, edit grams if yours differ */
+const FOODS=[...RAW,...EXTRA].map(f=>({id:f.id,n:f.nm||f.n,full:f.n,hi:[f.hi,f.kw].filter(Boolean).join(' '),src:/^IFCT/.test(f.s)?'IFCT':/^USDA/.test(f.s)?'USDA':'Label',srcFull:f.s,k:f.k,p:f.p,f:f.f,c:f.c,fb:f.fb||0,top:!!f.top,cook:COOK[f.id],pc:PIECES[f.id]&&PIECES[f.id][0],pcN:PIECES[f.id]&&PIECES[f.id][1]}));
+const FAT_ID={ghee:'IT013',butter:'U173410',oil:'IT006'};
+const FAT_NAME={ghee:'Ghee',butter:'Butter',oil:'Oil'};
+const FAT_UNITS=[['½ tsp',2.5],['1 tsp',5],['1 tbsp',15],['10 g pack',10]];
+const MEALS=[['wake','Wake-up drink','var(--m1)'],['br','Breakfast','var(--m2)'],['lu','Lunch','var(--m3)'],['sn','Evening snack','var(--m4)'],['ev','Evening meal','var(--m5)']];
+const STARTER_USUAL=[
+ {id:'u_wake',n:'Wake-up coffee',meal:'wake',starter:1,items:[['U171890',250],['IT013',5]]},
+ {id:'u_br',n:'Office breakfast',meal:'br',starter:1,items:[['IM001',150],['U172688',50],['U173410',10]]},
+ {id:'u_lu',n:'Office lunch',meal:'lu',starter:1,items:[['IA015',60,'cooked',180],['IB021',30],['ID036',120],['IT006',5],['U171284',100]]}
+];
+const CIRCUIT=[
+ {n:'Chair sit-to-stand',lo:8,hi:10,how:'Sit on a sturdy chair, stand up without using your hands, sit back down slowly.',joint:'Keep knees in line with your toes.'},
+ {n:'Wall push-ups',lo:8,hi:10,how:'Hands on the wall at chest height, body straight, bend your elbows and push back.',joint:'Easy on wrists and shoulders.'},
+ {n:'Glute bridges',lo:10,hi:12,how:'Lie on your back, knees bent, lift your hips, hold one second, lower.',joint:'Push through your heels, not your lower back.'},
+ {n:'Bird dog',lo:6,hi:6,side:1,how:'On hands and knees, stretch one arm and the opposite leg, hold two seconds, switch.',joint:'Use a folded towel under your knees.'},
+ {n:'Standing march',secs:40,how:'March in place, lifting knees to a comfortable height.',joint:'Hold a wall or chair for balance if needed.'}
+];
+const DEF_SET={protein:100,planStart:'2027-01-01',kitchen:'18:30',coffeeMax:3,waterStart:2000,waterStep:500,waterTarget:3000,startWt:84,goalWt:74,goalDate:'2027-09-30'};
+
+/* ===== dates (local, never UTC) ===== */
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);};
+const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d);};
+const diffDays=(a,b)=>Math.round((parseKey(b)-parseKey(a))/864e5);
+const todayKey=()=>keyOf(new Date());
+const nowHM=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const nice=k=>{const d=parseKey(k);return `${WD[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;};
+const short=k=>{const d=parseKey(k);return `${d.getDate()} ${MON[d.getMonth()].slice(0,3)}`;};
+const hm12=t=>{if(!t)return '';let [h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${pad(m)} ${ap}`;};
+
+/* ===== data ===== */
+const KEY='dhm_demo_v2',OLDKEY='dhm_demo_none',PFX='dhm-'; /* the earlier app's data stays under its own key and cloud docs, never changed */
+const blank=()=>({v:4,set:{...DEF_SET},weights:[],myfoods:[],usual:STARTER_USUAL.map(u=>JSON.parse(JSON.stringify(u))),cookF:{},lastX1:null,days:{}});
+let D;
+function normalize(){
+ if(!D||D.v!==4)D=blank();
+ D.set={...DEF_SET,...(D.set||{})};
+ for(const k of ['weights','myfoods','usual'])if(!Array.isArray(D[k]))D[k]=k==='usual'?blank().usual:[];
+ if(!D.days||typeof D.days!=='object')D.days={};if(!D.cookF)D.cookF={};
+}
+
+/* ===== sample data for the hackathon showcase: made up, always relative to the viewer's today ===== */
+function seedDemo(){
+ const t=todayKey(),start=addDays(t,-20);
+ D.set.planStart=start;
+ const plan={wake:[['U171890',200]],
+  br:[['U169705',60],['IL002',250],['IM001',100]],
+  lu:[['IA019',80],['IB021',50],['U171284',150],['IA015',50]],
+  sn:[['IH012',25],['U171304',150]],
+  ev:[['IL003',100],['IA019',60],['IB010',40]]};
+ const times={wake:'07:10',br:'08:45',lu:'13:15',sn:'16:45',ev:'18:10'};
+ for(let i=13;i>=0;i--){const k=addDays(t,-i);const x=day(k);
+  const f=i===0?0.95:0.66+((i*37)%40)/100;
+  for(const [m] of MEALS){if(i===0&&m==='ev')continue;(plan[m]||[]).forEach(([id,g])=>{const gg=Math.max(5,Math.round(g*f/5)*5);if(FOODS.some(z=>z.id===id))x.meals[m].push({id,g:gg,mode:'raw',shown:gg,t:times[m]});});}
+  x.water=i===0?1500:2250+((i*500)%1000);x.coffee=i===0?2:1+(i%3);x.wake=i%2?'06:20':'06:45';
+  if(i%7!==3)x.workout={done:true,feel:i%5===0?'h':(i%2?'e':'o'),rounds:2,level:0,at:'06:40'};}
+ const w0=84.4,nz=[0,0.3,-0.1,0.2,-0.2,0.1,0.3];for(let j=0;j<=13;j++){const i=13-j;D.weights.push({d:addDays(t,-i),kg:Math.round((w0-j*0.14+nz[j%7])*10)/10});}
+ D.demo=1;
+}
+/* wider screens: put each section heading with its list, so sections can sit side by side */
+function groupSections(){const v=$('#view');if(!v)return;const kids=[...v.children];for(let i=0;i<kids.length;i++){const c=kids[i];if(c.classList.contains('h')&&kids[i+1]){const w=document.createElement('div');w.className='sec';v.insertBefore(w,c);w.appendChild(c);w.appendChild(kids[i+1]);i++;}}}
+function load(){let fresh=false;try{const r=localStorage.getItem(KEY);D=r?JSON.parse(r):blank();fresh=!r;}catch(e){D=blank();fresh=true;}normalize();
+ }
+/* Reads the earlier app's log (version 3) into this one. Only reads: the old data is left exactly as it was. */
+const OLD_MEAL={b:'br',l:'lu',s:'sn',d:'ev'};
+function importOld(o,src){
+ if(!o||o.v!==3||!o.days)return 0;let n=0;
+ for(const c of (o.custom||[]))if(c&&c.id&&!D.myfoods.some(f=>f.id===c.id))D.myfoods.push({id:c.id,n:String(c.n||'Saved food').slice(0,60),full:'',hi:'',src:'My food',srcFull:'Saved in your earlier app',my:1,k:+c.k||0,p:+c.p||0,f:+c.f||0,c:+c.c||0,pc:null,pcN:'pack'});
+ for(const [k,od] of Object.entries(o.days)){
+  if(!/^\d{4}-\d\d-\d\d$/.test(k)||!od)continue;
+  const ex=D.days[k];const food=Array.isArray(od.food)?od.food:[];
+  const cand={meals:{wake:[],br:[],lu:[],sn:[],ev:[]},water:+od.water||0,coffee:Array.isArray(od.coffee)?od.coffee.length:0,x1:Array.isArray(od.c3)?od.c3.length:0,x2:0,drinks:0,junk:false,workout:null,wake:null,_imp:src};
+  for(const e of food){if(!e)continue;const m=OLD_MEAL[e.m]||'sn';const g=+e.g||0;const known=FOODS.some(f=>f.id===e.id)||D.myfoods.some(f=>f.id===e.id);
+   cand.meals[m].push(known&&g>0?{id:e.id,g,mode:'raw',shown:g,t:null}:{id:'old',n:String(e.n||'Earlier entry').slice(0,60),g,g0:g||1,kt:+e.k||0,pt:+e.p||0,mode:'raw',shown:g,t:null});}
+  const cnt=x=>x?MEALS.reduce((a,[m])=>a+x.meals[m].length,0)+(x.water?1:0)+(x.coffee?1:0)+(x.x1?1:0):0;
+  const has=cnt(cand)>0;
+  if(has&&(!ex||(ex._imp&&cnt(cand)>cnt(ex)))){D.days[k]=cand;n++;}
+  if(od.wt&&+od.wt>30&&!D.weights.some(w=>w.d===k)){D.weights.push({d:k,kg:+od.wt});n++;}
+ }
+ if(n){recomputeX1();D.imported=(D.imported||0)+n;}
+ return n;
+}
+function day(k=S.day){if(D.days[k]&&D.days[k]._imp)delete D.days[k]._imp;if(!D.days[k])D.days[k]={meals:{wake:[],br:[],lu:[],sn:[],ev:[]},water:0,coffee:0,x1:0,x2:0,drinks:0,junk:false,workout:null,wake:null};const x=D.days[k];for(const [m] of MEALS)if(!x.meals[m])x.meals[m]=[];return x;}
+const peek=k=>D.days[k]||null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){if(!SYNC.on)toast('Could not save on this phone');}queueSync();}
+const allFoods=()=>[...D.myfoods,...FOODS];
+const byId=id=>allFoods().find(f=>f.id===id);
+const cookOf=f=>D.cookF[f.id]||f.cook;
+
+/* ===== cloud sync: private store data/users/<you>/ in this app ===== */
+const SYNC={on:false,col:null,busy:false,timer:0,status:'Sample data. Everything you add stays in this browser only.',meta:{}};
+try{SYNC.meta=JSON.parse(localStorage.getItem(KEY+'_sync')||'{}')||{};}catch(e){SYNC.meta={};}
+const saveMeta=()=>{try{localStorage.setItem(KEY+'_sync',JSON.stringify(SYNC.meta));}catch(e){}};
+function setSync(m){SYNC.status=m;const el=$('#syncst');if(el)el.textContent=m;}
+function splitDocs(){const core={...D};delete core.days;const out={[PFX+'core']:core};for(const [k,v] of Object.entries(D.days)){const m=PFX+'m-'+k.slice(0,7);(out[m]=out[m]||{days:{}}).days[k]=v;}return out;}
+function queueSync(){if(!SYNC.on)return;clearTimeout(SYNC.timer);SYNC.timer=setTimeout(push,1200);}
+async function push(){
+ SYNC.timer=0;if(!SYNC.on)return;if(SYNC.busy){queueSync();return;}SYNC.busy=true;
+ try{const docs=splitDocs(),M=SYNC.meta;
+  for(const k of Object.keys(docs)){const s=JSON.stringify(docs[k]);if(M[k]&&M[k].s===s)continue;const t=Date.now();await SYNC.col.doc(k).set({t,json:s});M[k]={t,s};saveMeta();}
+  setSync('Synced to your Claude account');
+ }catch(e){setSync(e&&e.code==='quota_exceeded'?'Cloud storage is full':'Saved on this phone. Cloud sync will retry.');}
+ SYNC.busy=false;
+}
+async function pull(){
+ if(!SYNC.on||SYNC.busy||SYNC.timer)return;SYNC.busy=true;let changed=false,needPush=false;
+ try{const snap=await SYNC.col.limit(1000).get();const cloud={};
+  const old={};for(const d of snap.docs){if(!d.exists)continue;const x=d.data();if(!x||typeof x.json!=='string')continue;if(String(d.id).startsWith(PFX))cloud[d.id]=x;else old[d.id]=x;}
+  const local=splitDocs(),M=SYNC.meta,res={};
+  for(const k of new Set([...Object.keys(cloud),...Object.keys(local)])){
+   const ls=local[k]?JSON.stringify(local[k]):null,c=cloud[k],m=M[k];
+   if(c&&ls===c.json){M[k]={t:c.t,s:ls};res[k]=local[k];continue;}
+   if(c&&(!m||!ls||(c.t>m.t&&ls===m.s))){try{res[k]=JSON.parse(c.json);M[k]={t:c.t,s:c.json};changed=true;continue;}catch(e){}}
+   if(ls){res[k]=local[k];needPush=true;}
+  }
+  if(changed){const nd={...(res[PFX+'core']||blank()),days:{}};for(const k of Object.keys(res))if(k.startsWith(PFX+'m-'))Object.assign(nd.days,res[k].days||{});D=nd;normalize();try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+  if(old.core){try{const oc=JSON.parse(old.core.json);oc.days={};for(const [id,x] of Object.entries(old))if(id.startsWith('m-')){try{Object.assign(oc.days,JSON.parse(x.json).days||{});}catch(e){}}if(importOld(oc,'cloud')){changed=true;needPush=true;try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}}catch(e){}}
+  saveMeta();setSync('Synced to your Claude account');
+ }catch(e){setSync('Saved on this phone. Cloud not reachable right now.');}
+ SYNC.busy=false;if(changed&&!$('#scrim'))render();if(needPush)queueSync();
+}
+async function cloudInit(){}
+/* ===== label reading (Claude, on your own account; asks permission the first time) ===== */
+const AI={sample:null,images:false};
+/* label reading goes to this site's own /api/label, which holds the Gemini key on the server */
+async function aiInit(){AI.images=true;AI.sample={json:async(prompt,o)=>{
+ const b=o&&o.images&&o.images[0];if(!b)throw{code:'unreadable'};
+ const mime=/^image\/(jpeg|png|webp)$/.test(b.type)?b.type:'image/jpeg';if(b.size>3500000)throw{code:'too_big'};
+ const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=()=>no({code:'unreadable'});fr.readAsDataURL(b);});
+ let r;try{r=await fetch('/api/label',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:data,mime})});}catch(e){throw{code:'offline'};}
+ if(!r.ok){const j=await r.json().catch(()=>({}));console.warn('Label reader',r.status,j);throw{code:r.status===429?'rate_limited':j.error==='no_key'?'no_key':j.error==='model_unavailable'?'busy':'unreadable'};}return await r.json();}};}
+
+/* ===== math ===== */
+function nut(id,g){const f=byId(id);if(!f)return{k:0,p:0,n:'Unknown food'};return{k:f.k*g/100,p:f.p*g/100,n:f.n};}
+function itemNut(it){if(it.id==='old'){const f=(it.g||0)/(it.g0||1);return{k:(it.kt||0)*f,p:(it.pt||0)*f,n:it.n||'Earlier entry'};}return nut(it.id,it.g);}
+const mealTot=(m,k=S.day)=>{const x=peek(k);if(!x)return{k:0,p:0};return x.meals[m].reduce((a,it)=>{const n=itemNut(it);a.k+=n.k;a.p+=n.p;return a;},{k:0,p:0});};
+const dayTot=(k=S.day)=>MEALS.reduce((a,[m])=>{const t=mealTot(m,k);a.k+=t.k;a.p+=t.p;return a;},{k:0,p:0});
+const isFat=id=>Object.values(FAT_ID).includes(id);
+function waterGoal(k){const st=D.set;const d=diffDays(st.planStart,k);if(d<0)return st.waterStart;return Math.min(st.waterTarget,st.waterStart+Math.floor(d/7)*st.waterStep);}
+function lateItems(k){const x=peek(k);if(!x)return 0;const lim=D.set.kitchen;return MEALS.reduce((a,[m])=>a+x.meals[m].filter(it=>it.t&&it.t>lim).length,0);}
+const hasFood=k=>{const x=peek(k);return !!x&&MEALS.some(([m])=>x.meals[m].length);};
+function kitchenStreak(){let n=0,k=todayKey();if(!(nowHM()>D.set.kitchen&&hasFood(k)&&!lateItems(k)))k=addDays(k,-1);
+ while(diffDays(D.set.planStart,k)>=0&&hasFood(k)&&!lateItems(k)){n++;k=addDays(k,-1);}return n;}
+function junkStreak(){const st=D.set.planStart,t=todayKey();if(diffDays(st,t)<0)return null;let n=0,k=t;while(diffDays(st,k)>=0){const x=peek(k);if(x&&x.junk)break;n++;k=addDays(k,-1);}return n;}
+function x1Free(){if(!D.lastX1)return null;return Math.max(0,diffDays(D.lastX1,todayKey()));}
+function planWeek(k){const d=diffDays(D.set.planStart,k);return d<0?0:Math.floor(d/7)+1;}
+function stepLevel(k){const w=planWeek(k);let lv=0;for(let i=1;i<w;i++){let e=0,h=0;for(let j=0;j<7;j++){const x=peek(addDays(D.set.planStart,(i-1)*7+j));if(x&&x.workout&&x.workout.feel){if(x.workout.feel==='h')h++;else e++;}}if(e+h>0&&e>h)lv++;}return Math.min(lv,4);}
+/* each good week earns one step: +2 reps, then a third round, then +2 reps each time */
+function circuitFor(k){const w=Math.max(planWeek(k),1),lv=stepLevel(k),rounds=lv>=2?3:2,add=2*(lv-(lv>=2?1:0));return{week:w,level:lv,add,rounds,ex:CIRCUIT.map(x=>x.secs?{...x,reps:`${x.secs} seconds`}:{...x,a:x.lo+add,b:x.hi+add,reps:x.lo===x.hi?`${x.lo+add} reps${x.side?' each side':''}`:`${x.lo+add} to ${x.hi+add} reps`})};}
+function monday(k){const d=parseKey(k);const w=(d.getDay()+6)%7;return addDays(k,-w);}
+function workoutStreak(){let n=0,k=todayKey();const x=peek(k);if(!(x&&x.workout&&x.workout.done))k=addDays(k,-1);while(true){const y=peek(k);if(y&&y.workout&&y.workout.done){n++;k=addDays(k,-1);}else break;}return n;}
+
+/* ===== shell ===== */
+const S={tab:'today',day:todayKey(),priv:true,meal:null,pv:'weight'};
+function defaultMeal(){const h=new Date().getHours();return h<8?'wake':h<11?'br':h<15?'lu':h<18?'sn':'ev';}
+S.meal=defaultMeal();
+const TABS=[['today','Today'],['food','Food'],['workout','Workout'],['progress','Progress']];
+function nav(){$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}><span class="ti">${ic(k)}</span>${l}</button>`).join('');}
+function dayBtns(){const t=S.day===todayKey();return `<button class="icon" data-act="prev" aria-label="Previous day">${ic('back')}</button><button class="icon" data-act="next" aria-label="Next day" ${t?'disabled style="opacity:.35"':''}>${ic('chev')}</button>`;}
+function dayNav(){return dayBtns();}
+function hdr(title,sub,right=''){$('#top').innerHTML=`<div><h1>${title}</h1><div class="sub">${sub}</div></div>${right?`<div class="hb">${right}</div>`:''}`;}
+function daySub(){const t=todayKey();const lbl=S.day===t?nice(S.day):`${nice(S.day)}${diffDays(S.day,t)===1?' (yesterday)':''}`;const w=planWeek(S.day);return `${lbl}${w?`, week ${w} of your plan`:diffDays(t,D.set.planStart)>0&&S.day===t?`, plan starts ${short(D.set.planStart)}`:''}`;}
+function go(t){S.tab=t;nav();render();$('#main').scrollTop=0;}
+function render(){({today:vToday,food:vFood,workout:vWorkout,progress:vProgress})[S.tab]();groupSections();}
+let toastT;
+function toast(msg,undo){clearTimeout(toastT);document.querySelectorAll('.toast').forEach(t=>t.remove());const el=document.createElement('div');el.className='toast';el.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>Undo</button>':''}`;document.body.appendChild(el);$('#live').textContent=msg;if(undo)el.querySelector('button').onclick=()=>{undo();save();render();el.remove();};toastT=setTimeout(()=>el.remove(),4500);}
+let lastFocus=null;
+function sheet(title,body,opts={}){lastFocus=document.activeElement;stopTimer();
+ $('#layer').innerHTML=`<div class="scrim" id="scrim"><div class="sheet ${opts.full?'full':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab" aria-hidden="true"></div><div class="sh"><h2>${esc(title)}</h2><button class="icon" id="shx" aria-label="Close">${ic('close')}</button></div><div class="sb" id="sb">${body}</div></div></div>`;
+ $('#shx').onclick=closeSheet;$('#scrim').onclick=e=>{if(e.target.id==='scrim')closeSheet();};setTimeout(()=>{const x=$('#shx');if(x)x.focus();},30);return $('#sb');}
+function closeSheet(){stopTimer();$('#layer').innerHTML='';render();if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
+document.addEventListener('keydown',e=>{const sc=$('#scrim');if(!sc)return;if(e.key==='Escape')return closeSheet();
+ if(e.key==='Tab'){const f=[...sc.querySelectorAll('button,input')].filter(x=>!x.closest('[hidden]')&&!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+
+/* ================= TODAY ================= */
+function ringSVG(){const R=60,C=2*Math.PI*R,G=D.set.protein;let off=0,segs='';
+ MEALS.forEach(([m,,col])=>{const p=mealTot(m).p;if(!p)return;const len=Math.min(p/G,1-off/C)*C;if(len<=0)return;segs+=`<circle cx="74" cy="74" r="${R}" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${Math.max(len-2,0)} ${C}" stroke-dashoffset="${-off}"/>`;off+=len;});
+ return `<svg viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="${R}" fill="none" stroke="var(--soft)" stroke-width="16"/>${segs}</svg>`;}
+function vToday(){
+ const t=dayTot(),G=D.set.protein,left=Math.max(G-t.p,0),x=peek(S.day)||{water:0,coffee:0},wg=waterGoal(S.day),isT=S.day===todayKey();
+ hdr(D.profile&&D.profile.name?'Hi, '+esc(String(D.profile.name).split(' ')[0].slice(0,14)):'Today',daySub(),`${dayBtns()}<button class="icon" data-act="settings" aria-label="Settings">${ic('gear')}</button>`);
+ const cups=(n,on)=>Array.from({length:Math.max(n,on)},(_,i)=>`<i class="${i<on?'on':''}"></i>`).join('');
+ const ks=kitchenStreak(),js=junkStreak(),wk=x.workout;
+ let kitchenLine='';if(isT){const now=nowHM(),lim=D.set.kitchen;if(now<lim){const mins=diffMin(now,lim);kitchenLine=`${mins>=60?Math.floor(mins/60)+' h ':''}${mins%60} min left.`;}else kitchenLine=lateItems(S.day)?'Food was logged after closing today.':'Kitchen is closed for today.';}
+ const pr=Math.min(t.p/G,1),C2=2*Math.PI*42,wf=Math.min(x.water/wg,1),cf=Math.min(x.coffee/Math.max(D.set.coffeeMax,1),1),C3=2*Math.PI*23;
+ $('#view').innerHTML=`
+ <button class="hero" data-act="addfood" aria-label="Protein ${r0(t.p)} of ${G} grams. Log food">
+  <span class="hero-l"><span class="hero-k">Protein ${isT?'today':'that day'}</span><span class="big">${r0(t.p)} g</span><span class="hero-s">of ${G} g. ${left?`${r0(left)} g to go.`:'Target reached.'} ${r0(t.k).toLocaleString('en-IN')}${D.set.kcal?' of '+Number(D.set.kcal).toLocaleString('en-IN'):''} kcal so far.</span></span>
+  <svg class="hring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${pr*C2} ${C2}"/></svg>
+ </button>
+ <div class="list">${MEALS.map(([m,l,c])=>{const mt=mealTot(m),n=(peek(S.day)||{meals:{}}).meals[m]?.length||0;return `<button class="row" data-mealgo="${m}"><span class="ib" style="--c:${c}">${ic('food')}</span><span class="grow"><span class="t">${l}</span><span class="s">${n?`${n} item${n>1?'s':''}, ${r0(mt.k)} kcal`:'Nothing logged'}</span></span><b class="num">${r0(mt.p)} g</b>${ic('chev','i chev')}</button>`;}).join('')}</div>
+ <div class="h"><b>Drinks</b><span>Coffee is counted on its own</span></div>
+ <div class="card">
+  <div class="rings">
+   <div class="ringrow"><span class="ring" style="--c:var(--water)"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="rt" cx="26" cy="26" r="23"/><circle class="rv" cx="26" cy="26" r="23" stroke-dasharray="${wf*C3} ${C3}"/></svg>${ic('drop')}</span><span class="rl"><b class="num">${r1(x.water/1000)} L</b><span class="s">of ${r1(wg/1000)} L water</span></span></div>
+   <div class="ringrow"><span class="ring" style="--c:var(--chai)"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="rt" cx="26" cy="26" r="23"/><circle class="rv" cx="26" cy="26" r="23" stroke-dasharray="${cf*C3} ${C3}"/></svg>${ic('cup')}</span><span class="rl"><b class="num">${x.coffee} of ${D.set.coffeeMax}</b><span class="s">cups of coffee</span></span></div>
+  </div>
+  <div class="addrow"><button class="btn water" data-act="water+" aria-label="Add a 250 ml glass of water">${ic('plus')}Glass</button><button class="btn chai" data-act="coffee+" aria-label="Add a cup of coffee">${ic('plus')}Coffee</button></div>
+ </div>
+ <div class="list"><button class="row" data-act="drinks"><span class="ib" style="--c:var(--water)">${ic('drop')}</span><span class="grow"><span class="t">Drinks log and water step-up</span><span class="s">Fix a count, or see the goal for coming weeks</span></span>${ic('chev','i chev')}</button></div>
+ <div class="h"><b>${isT?"Today's plan":'That day'}</b></div>
+ <div class="list">
+  <div class="row"><span class="ib" style="--c:var(--m5)">${ic('clock')}</span><span class="grow"><span class="t">Kitchen closes at ${hm12(D.set.kitchen)}</span><span class="s">${kitchenLine} Closed on time ${ks} day${ks===1?'':'s'} in a row.</span></span></div>
+  <button class="row" data-tab-go="workout"><span class="ib" style="--c:var(--acc)">${ic('workout')}</span><span class="grow"><span class="t">${wk&&wk.done?'Morning circuit done':'Morning circuit not done yet'}</span><span class="s">${wk&&wk.feel?'Felt '+{e:'easy',o:'okay',h:'hard'}[wk.feel]+'. ':''}${x.wake?'Woke at '+hm12(x.wake)+'.':'Wake time not logged.'}</span></span>${ic('chev','i chev')}</button>
+ </div>
+ <p class="draftbar" id="syncst">${D.profile&&D.profile.sample?'Sample data. ':''}Everything you add stays in this browser only.</p>`;
+}
+function diffMin(a,b){const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);return (h2*60+m2)-(h1*60+m1);}
+
+/* ================= FOOD ================= */
+function vFood(){
+ hdr('Food',daySub(),dayNav());
+ const x=peek(S.day),items=x?x.meals[S.meal]:[],mt=mealTot(S.meal);
+ $('#view').innerHTML=`
+ <div class="chips" role="group" aria-label="Meal">${MEALS.map(([m,l])=>`<button class="chip" aria-pressed="${m===S.meal}" data-meal="${m}">${l}</button>`).join('')}</div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="mid">${r0(mt.p)} g protein</span><span class="s num">${r0(mt.k)} kcal</span></div>
+  <p class="note" style="margin-top:4px">${MEALS.find(z=>z[0]===S.meal)[1]}${S.meal==='ev'||S.meal==='sn'?`, by ${hm12(D.set.kitchen)}`:''}. Weigh food raw and dry where you can.</p>
+  <button class="btn pri wide" style="margin-top:12px" data-act="addfood">Add food</button></div>
+ ${items.length?`<div class="list">${items.map((it,i)=>{const n=itemNut(it);const w=it.mode==='cooked'?`${it.shown} g cooked (about ${r0(it.g)} g raw)`:it.id==='old'?`${r1(it.g)} g, from your earlier app`:`${r1(it.g)} g${isFat(it.id)?' (estimate)':''}`;
+  return `<button class="row" data-edit="${i}"><span class="grow"><span class="t">${esc(n.n)}</span><span class="s">${w}${it.t?', '+hm12(it.t):''}</span></span><span class="s num" style="text-align:right">${r1(n.p)} g<br>${r0(n.k)} kcal</span>${ic('chev','i chev')}</button>`;}).join('')}</div>
+  <div class="list"><button class="row" data-act="saveusual"><span class="grow"><span class="t">Save this meal as a usual meal</span><span class="s">Log all of it in one tap next time</span></span>${ic('chev','i chev')}</button></div>`
+  :`<div class="card" style="text-align:center"><p class="t" style="margin:0 0 4px">Nothing logged here yet</p><p class="note">Add food, or log a usual meal in one tap.</p></div>`}
+ <div class="h"><b>Usual meals</b><span>One tap logs all of it</span></div>
+ <div class="list">${D.usual.map(u=>{const p=u.items.reduce((a,it)=>a+nut(it[0],it[1]).p,0);return `<button class="row" data-usual="${esc(u.id)}"><span class="grow"><span class="t">${esc(u.n)}</span><span class="s">${MEALS.find(z=>z[0]===u.meal)[1]}, ${u.items.length} items, ${r0(p)} g protein${u.starter?'. Starter amounts, change to match.':''}</span></span><span class="icon acc" aria-hidden="true">${ic('plus')}</span></button>`;}).join('')||'<div class="row"><span class="s">No usual meals yet. Log a meal, then save it as usual.</span></div>'}
+  <button class="row" data-act="manageusual"><span class="grow"><span class="t">Change usual meals</span></span>${ic('chev','i chev')}</button></div>
+ <div class="list"><button class="row" data-act="myfoods"><span class="grow"><span class="t">My foods</span><span class="s">${D.myfoods.length} saved from pack labels</span></span>${ic('chev','i chev')}</button></div>`;
+}
+function logItem(meal,it){const list=day().meals[meal];list.push(it);return list;}
+function logUsual(id){const u=D.usual.find(z=>z.id===id);if(!u)return;const list=day().meals[u.meal],before=list.length,t=S.day===todayKey()?nowHM():null;
+ u.items.forEach(z=>list.push({id:z[0],g:z[1],mode:z[2]||'raw',shown:z[3]||z[1],t}));S.meal=u.meal;save();render();toast(`${u.n} logged`,()=>{list.length=before;});}
+function addFoodSheet(){
+ const sb=sheet('Add food',`<div class="search">${ic('search')}<input id="q" type="search" placeholder="Search dal, paneer, roti…" aria-label="Search foods" autocomplete="off"></div>
+  <div class="chips">${MEALS.map(([m,l])=>`<button class="chip" aria-pressed="${m===S.meal}" data-smeal="${m}">${l}</button>`).join('')}</div><div id="res"></div>`,{full:true});
+ const recent=()=>{const ids=[];for(let i=0;i<14&&ids.length<8;i++){const x=peek(addDays(todayKey(),-i));if(!x)continue;for(const [m] of MEALS)for(const it of x.meals[m])if(it.id!=='old'&&!isFat(it.id)&&!ids.includes(it.id)&&ids.length<8)ids.push(it.id);}return ids.map(byId).filter(Boolean);};
+ const draw=()=>{const v=$('#q').value.trim().toLowerCase();let hits,own=0;
+  if(!v){const mine=D.myfoods.slice(0,6);const rc=recent().filter(f=>!mine.includes(f));hits=[...mine,...rc];own=hits.length;if(hits.length<6)hits=[...hits,...FOODS.filter(f=>f.top&&!hits.includes(f)).slice(0,8-hits.length)];}
+  else{const words=v.split(/\s+/);hits=allFoods().map(f=>{const hay=(f.n+' '+(f.full||'')+' '+(f.hi||'')).toLowerCase();if(!words.every(w=>hay.includes(w)))return null;let s=0;if(f.my)s+=5;if(f.top)s+=3;if(f.n.toLowerCase().startsWith(v))s+=4;return [s,f];}).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,25).map(z=>z[1]);}
+  $('#res').innerHTML=(hits.length?`${v?'':`<p class="note" style="margin:0 4px 8px">${own?'Your saved and recent foods':'Common foods. Search for more.'}</p>`}<div class="list">${hits.map(f=>`<button class="row" data-pick="${esc(f.id)}"><span class="grow"><span class="t">${esc(f.n)}</span><span class="s">${r1(f.p)} g protein per 100 g${cookOf(f)?', raw or cooked':''}</span></span><span class="badge ${f.my?'my':''}">${esc(f.src)}</span></button>`).join('')}</div>`
+   :`<div class="card" style="text-align:center"><p class="t" style="margin:0 0 4px">No match for “${esc(v)}”</p><p class="note">Add it from the pack label and it shows up in search next time.</p></div>`)
+   +`<button class="btn wide" data-act="label" style="margin-top:12px">${ic('cam')} <span style="vertical-align:4px">Not here? Add from a label photo</span></button>`;};
+ draw();$('#q').oninput=draw;setTimeout(()=>{const q=$('#q');if(q)q.focus();},60);
+ sb.addEventListener('click',e=>{const m=e.target.closest('[data-smeal]');if(m){S.meal=m.dataset.smeal;sb.querySelectorAll('[data-smeal]').forEach(b=>b.setAttribute('aria-pressed',b===m));}
+  const p=e.target.closest('[data-pick]');if(p)entrySheet(p.dataset.pick);if(e.target.closest('[data-act=label]'))labelSheet($('#q').value.trim());});
+}
+function entrySheet(id,editIdx){
+ const f=byId(id);if(!f)return;const list=day().meals[S.meal];const ex=editIdx!=null?list[editIdx]:null;
+ let mode=ex?ex.mode:'raw',fat=null,fatG=0,cf=cookOf(f);const val=ex?ex.shown:(f.pc||100);
+ const sb=sheet(f.n,`
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge ${f.my?'my':''}">${esc(f.src)}</span><span class="s">${esc(f.my?'Saved from your pack label':f.srcFull)}</span></div>
+  ${cf?`<div class="seg" role="group" aria-label="Weight type"><button data-mode="raw" aria-pressed="${mode==='raw'}">Raw, dry</button><button data-mode="cooked" aria-pressed="${mode==='cooked'}">Cooked</button></div>`:''}
+  <div class="field">Weight in grams<div class="stepper"><button class="icon" data-st="-" aria-label="10 grams less">${ic('minus')}</button><input id="g" type="number" inputmode="decimal" min="0" value="${val}" aria-label="Grams"><button class="icon" data-st="+" aria-label="10 grams more">${ic('plus')}</button></div></div>
+  ${f.pc?`<div class="chips">${[1,2,3,4].map(n=>`<button class="chip" data-pcs="${n}">${n} ${esc(f.pcN)}${n>1?'s':''}</button>`).join('')}</div>`:''}
+  <p class="note" id="conv"></p>
+  <div id="cfrow" ${mode==='cooked'?'':'hidden'}><label class="field">Cooked weight is this many times the raw weight<input id="cf" type="number" inputmode="decimal" step="0.1" min="1" value="${cf||''}"></label></div>
+  ${ex?'':`<div class="field">Fat used in cooking (rough estimate)
+   <div class="chips">${Object.keys(FAT_ID).map(k=>`<button class="chip" data-fat="${k}" aria-pressed="false">${FAT_NAME[k]}</button>`).join('')}</div>
+   <div class="chips" id="fu" hidden>${FAT_UNITS.map(([l,g])=>`<button class="chip" data-fg="${g}" aria-pressed="false">${l}</button>`).join('')}</div></div>`}
+  <div class="card" style="display:flex;justify-content:space-between"><span><span class="mid num" id="pp"></span> <span class="s">protein</span></span><span class="s num" id="kk" style="align-self:center"></span></div>
+  <button class="btn pri wide" id="save">${ex?'Save changes':'Add to '+MEALS.find(z=>z[0]===S.meal)[1].toLowerCase()}</button>
+  ${ex?'<button class="btn danger wide" id="del">Remove from meal</button>':''}`);
+ const curCf=()=>{const v=parseFloat(($('#cf')||{}).value);return v>=1?v:cf;};
+ const rawG=()=>{const v=parseFloat($('#g').value)||0;return mode==='cooked'?v/curCf():v;};
+ const upd=()=>{const n=nut(id,rawG());let p=n.p,k=n.k;if(fat&&fatG){const fn=nut(FAT_ID[fat],fatG);p+=fn.p;k+=fn.k;}
+  $('#pp').textContent=r1(p)+' g';$('#kk').textContent=r0(k)+' kcal';
+  $('#conv').textContent=mode==='cooked'?`Counted as about ${r0(rawG())} g raw. The cooked-to-raw figure below is a rough estimate; change it if your weighing shows otherwise.`:(cf?'Weigh it dry, before cooking. Water is not counted.':'');};
+ upd();sb.addEventListener('input',upd);
+ sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mode){const raw=rawG();mode=b.dataset.mode;$('#g').value=r0(mode==='cooked'?raw*curCf():raw);sb.querySelectorAll('[data-mode]').forEach(z=>z.setAttribute('aria-pressed',z===b));$('#cfrow').hidden=mode!=='cooked';upd();}
+  if(b.dataset.st){const g=$('#g');g.value=Math.max(0,(parseFloat(g.value)||0)+(b.dataset.st==='+'?10:-10));upd();}
+  if(b.dataset.pcs){$('#g').value=f.pc*b.dataset.pcs;if(mode==='cooked'){mode='raw';sb.querySelectorAll('[data-mode]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.mode==='raw'));$('#cfrow').hidden=true;}upd();}
+  if(b.dataset.fat){fat=fat===b.dataset.fat?null:b.dataset.fat;sb.querySelectorAll('[data-fat]').forEach(z=>z.setAttribute('aria-pressed',z.dataset.fat===fat));$('#fu').hidden=!fat;if(!fat){fatG=0;sb.querySelectorAll('[data-fg]').forEach(z=>z.setAttribute('aria-pressed','false'));}upd();}
+  if(b.dataset.fg){fatG=+b.dataset.fg;sb.querySelectorAll('[data-fg]').forEach(z=>z.setAttribute('aria-pressed',z===b));upd();}
+  if(b.id==='save'){const g=rawG();if(!(g>0)){$('#conv').textContent='Enter a weight above 0 g.';return;}
+   if(mode==='cooked'){const v=curCf();if(v&&v!==f.cook)D.cookF[f.id]=v;}
+   const t=ex?ex.t:(S.day===todayKey()?nowHM():null);const item={id,g:r1(g),mode,shown:parseFloat($('#g').value),t};
+   if(ex)list[editIdx]=item;else list.push(item);if(!ex&&fat&&fatG)list.push({id:FAT_ID[fat],g:fatG,mode:'raw',shown:fatG,t});
+   save();closeSheet();toast(ex?'Changes saved':`${f.n} added`);}
+  if(b.id==='del'){const gone=list.splice(editIdx,1)[0];save();closeSheet();toast('Removed',()=>{list.splice(editIdx,0,gone);});}
+ });
+}
+function editFat(i){const list=day().meals[S.meal],x=list[i],f=byId(x.id);
+ const sb=sheet(f.n+' (estimate)',`<div class="chips">${FAT_UNITS.map(([l,g])=>`<button class="chip" data-fg="${g}" aria-pressed="${g===x.g}">${l}</button>`).join('')}</div>
+  <p class="note">A rough estimate is fine. 1 tsp is counted as 5 g and 1 tbsp as 15 g.</p><button class="btn danger wide" id="del">Remove from meal</button>`);
+ sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fg){x.g=x.shown=+b.dataset.fg;save();closeSheet();toast('Changes saved');}
+  if(b.id==='del'){list.splice(i,1);save();closeSheet();toast('Removed',()=>{list.splice(i,0,x);});}});}
+function editOld(i){const list=day().meals[S.meal],x=list[i];
+ const sb=sheet(x.n||'Earlier entry',`<p class="note">Logged in your earlier app. Its values stay as they were saved; changing the grams scales them.</p>
+  <div class="field">Weight in grams<div class="stepper"><button class="icon" data-st="-" aria-label="10 grams less">${ic('minus')}</button><input id="g" type="number" inputmode="decimal" min="0" value="${x.g}" aria-label="Grams"><button class="icon" data-st="+" aria-label="10 grams more">${ic('plus')}</button></div></div>
+  <p class="note" id="oerr"></p><button class="btn pri wide" id="save">Save changes</button><button class="btn danger wide" id="del">Remove from meal</button>`);
+ sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.st){const g=$('#g');g.value=Math.max(0,(parseFloat(g.value)||0)+(b.dataset.st==='+'?10:-10));}
+  if(b.id==='save'){const g=parseFloat($('#g').value);if(!(g>0)){$('#oerr').textContent='Enter a weight above 0 g.';return;}x.g=x.shown=r1(g);save();closeSheet();toast('Changes saved');}
+  if(b.id==='del'){list.splice(i,1);save();closeSheet();toast('Removed',()=>{list.splice(i,0,x);});}});}
+function saveUsualSheet(){const x=peek(S.day);if(!x||!x.meals[S.meal].length)return;
+ const sb=sheet('Save as a usual meal',`<label class="field">Name<input id="un" type="text" maxlength="40" value="${esc(MEALS.find(z=>z[0]===S.meal)[1])}"></label><p class="note">Saves the ${x.meals[S.meal].length} items in this meal with their weights.</p><p class="note" id="uerr"></p><button class="btn pri wide" id="us">Save usual meal</button>`);
+ $('#us').onclick=()=>{const n=$('#un').value.trim();if(!n){$('#uerr').textContent='Add a name first.';return;}
+  D.usual.push({id:'u'+Date.now(),n,meal:S.meal,items:x.meals[S.meal].filter(it=>it.id!=='old').map(it=>[it.id,it.g,it.mode==='cooked'?'cooked':undefined,it.mode==='cooked'?it.shown:undefined].filter((v,j)=>j<2||v!==undefined))});save();closeSheet();toast(`${n} saved as a usual meal`);};}
+function manageUsual(){
+ const draw=()=>`${D.usual.length?`<div class="list">${D.usual.map((u,i)=>`<div class="row"><span class="grow"><span class="t">${esc(u.n)}</span><span class="s">${u.items.map(z=>esc((byId(z[0])||{n:'?'}).n)+' '+(z[3]||r1(z[1]))+' g').join(', ')}</span></span><button class="btn danger" data-ud="${i}" aria-label="Delete ${esc(u.n)}">Delete</button></div>`).join('')}</div>`:'<p class="note">No usual meals. Log a meal, then tap "Save this meal as a usual meal".</p>'}
+  <p class="note">To change the amounts, log the meal, edit the items, then save it again as a usual meal and delete the old one.</p>`;
+ const sb=sheet('Usual meals',draw());
+ sb.addEventListener('click',e=>{const b=e.target.closest('[data-ud]');if(!b)return;const i=+b.dataset.ud,gone=D.usual.splice(i,1)[0];save();sb.innerHTML=draw();toast(`${gone.n} deleted`,()=>{D.usual.splice(i,0,gone);});});}
+/* label photo flow */
+function labelSheet(name=''){
+ const can=AI.sample&&AI.images;
+ const sb=sheet('Add from a label photo',`<div class="card" style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center">
+   <span class="icon acc" style="width:64px;height:64px;border-radius:32px" aria-hidden="true">${ic('cam')}</span>
+   <p class="t" style="margin:0">Photograph the nutrition table on the pack</p>
+   <p class="note">${can?'Keep the whole table in frame and the text sharp. AI reads it and fills in the values for you to check.':'Photo reading is not available here right now. You can type the values from the pack instead.'}</p>
+   ${can?'<button class="btn pri wide" id="shoot">Take or choose photo</button>':''}<button class="btn wide" id="manual">Type the values</button></div>`);
+ if(can)$('#shoot').onclick=()=>{const p=$('#photo');p.value='';p.onchange=()=>{if(p.files&&p.files[0])readLabel(p.files[0],name);};p.click();};
+ $('#manual').onclick=()=>reviewLabel({n:name},false);
+}
+async function shrink(file){try{const bmp=await createImageBitmap(file);const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=r0(bmp.width*sc);c.height=r0(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',0.85));}catch(e){return file;}}
+async function readLabel(file,name){
+ const sb=sheet('Reading the label',`<div class="spin" aria-hidden="true"></div><p class="note" style="text-align:center">Reading the label…</p>`);$('#live').textContent='Reading the label';
+ const prompt=`Look at this photo of an Indian packaged-food nutrition label. Reply with only JSON: {"name":"brand and product as printed","per":"100g" or "serving","serving_g":number or null,"pack_g":number or null,"kcal":number,"protein":number,"fat":number,"carbs_total":number,"fibre":number or null}. Copy numbers exactly as printed. Prefer the per 100 g column when there is one. If it is not a nutrition label, reply {"error":"not a label"}.`;
+ try{const img=await shrink(file);const r=await AI.sample.json(prompt,{images:[img],modelTier:'default'});
+  if(!$('#scrim'))return;
+  if(!r||typeof r!=='object'||r.error)throw{code:'unreadable'};
+  const n=v=>{const x=Number(v);return isFinite(x)&&x>=0?x:null;};
+  let mult=1;if(r.per==='serving'){const sg=n(r.serving_g);if(sg)mult=100/sg;else throw{code:'unreadable'};}
+  const c=n(r.carbs_total),fb=n(r.fibre);
+  reviewLabel({n:String(r.name||name||'').slice(0,60),k:n(r.kcal)!=null?r1(r.kcal*mult):'',p:n(r.protein)!=null?r1(r.protein*mult):'',f:n(r.fat)!=null?r1(r.fat*mult):'',c:c!=null?r1(Math.max(0,c-(fb||0))*mult):'',fb:fb!=null?r1(fb*mult):'',pack:n(r.pack_g)||''},true);
+ }catch(e){if(!$('#scrim'))return;const c=e&&e.code;
+  sb.innerHTML=`<p class="note">${c==='offline'?'Could not reach the label reader. Check your internet connection and try again.':c==='no_key'?'The label reader is not set up yet. You can type the values instead.':c==='busy'?'The label reader is not available right now. Try again in a minute, or type the values.':c==='too_big'?'That photo is too large. Try a smaller photo, or type the values.':c==='rate_limited'?'Too many photos just now. Wait a minute and try again.':'Could not read that label. Try a closer, sharper photo of the nutrition table, or type the values.'}</p><button class="btn pri wide" id="again">Try another photo</button><button class="btn wide" id="manual">Type the values</button>`;
+  $('#again').onclick=()=>labelSheet(name);$('#manual').onclick=()=>reviewLabel({n:name},false);}
+}
+function reviewLabel(v,fromPhoto){
+ const fld=(id,l,val,t='number')=>`<label class="field">${l}<input id="${id}" type="${t}" ${t==='number'?'inputmode="decimal" min="0"':''} value="${esc(val??'')}"></label>`;
+ sheet(fromPhoto?'Check the values':'Type the values',`
+  <p class="note">${fromPhoto?'Read from your photo. Check each number against the pack before you save.':'Copy the per 100 g column from the pack.'}</p>
+  ${fld('ln','Food name',v.n||'','text')}
+  <div class="grid2">${fld('lk','Calories per 100 g',v.k)}${fld('lp','Protein g per 100 g',v.p)}${fld('lc','Carbs g per 100 g',v.c)}${fld('lf','Fat g per 100 g',v.f)}</div>
+  ${fld('lpk','Pack size in grams (optional)',v.pack)}
+  <p class="note" id="lerr"></p><button class="btn pri wide" id="lsave">Save to My foods</button>`);
+ $('#lsave').onclick=()=>{const g=id=>parseFloat($(id).value);const n=$('#ln').value.trim().slice(0,60);
+  if(!n||[g('#lk'),g('#lp')].some(x=>isNaN(x)||x<0)){$('#lerr').textContent='Add a name, calories and protein before saving.';return;}
+  const pk=g('#lpk');D.myfoods.unshift({id:'my'+Date.now(),n,full:'',hi:'',src:'My food',srcFull:'Saved from your pack label',my:1,k:g('#lk'),p:g('#lp'),f:g('#lf')||0,c:g('#lc')||0,pc:pk>0?pk:null,pcN:'pack'});
+  save();closeSheet();toast(`${n} saved. It shows up in search now.`);};
+}
+function myFoodsSheet(){
+ const draw=()=>`${D.myfoods.length?`<div class="list">${D.myfoods.map((f,i)=>`<div class="row"><span class="grow"><span class="t">${esc(f.n)}</span><span class="s">${r1(f.p)} g protein, ${r0(f.k)} kcal per 100 g${f.pc?`, ${f.pc} g pack`:''}</span></span><button class="btn danger" data-fd="${i}" aria-label="Delete ${esc(f.n)}">Delete</button></div>`).join('')}</div>`:'<p class="note">Nothing saved yet. A paneer pack or protein bar is a good first one.</p>'}
+  <button class="btn pri wide" id="addl">${ic('cam')} <span style="vertical-align:4px">Add from a label photo</span></button>`;
+ const sb=sheet('My foods',draw());
+ sb.addEventListener('click',e=>{if(e.target.closest('#addl'))return labelSheet();const b=e.target.closest('[data-fd]');if(!b)return;const i=+b.dataset.fd,gone=D.myfoods[i];
+  if(Object.values(D.days).some(x=>MEALS.some(([m])=>x.meals[m].some(it=>it.id===gone.id)))||D.usual.some(u=>u.items.some(z=>z[0]===gone.id))){toast('It is used in your log or a usual meal, so it stays');return;}
+  D.myfoods.splice(i,1);save();sb.innerHTML=draw();toast(`${gone.n} deleted`,()=>{D.myfoods.splice(i,0,gone);});});}
+function drinksSheet(){const x=day();
+ const sb=sheet('Drinks',`
+  <div class="card"><div class="t">Plain water</div><p class="note">Coffee does not count toward water.</p>
+   <div class="stepper" style="margin-top:10px"><button class="icon water" data-w="-250" aria-label="Remove a glass">${ic('minus')}</button><span class="mid num" style="flex:1;text-align:center" id="wv"></span><button class="icon water" data-w="250" aria-label="Add a glass">${ic('plus')}</button></div>
+   <div class="chips" style="margin-top:10px"><button class="chip" data-w="250">Glass 250 ml</button><button class="chip" data-w="500">Bottle 500 ml</button><button class="chip" data-w="1000">Bottle 1 L</button></div></div>
+  <div class="card"><div class="t">Coffee</div>
+   <div class="stepper" style="margin-top:10px"><button class="icon chai" data-c="-1" aria-label="Remove a cup">${ic('minus')}</button><span class="mid num" style="flex:1;text-align:center" id="cv"></span><button class="icon chai" data-c="1" aria-label="Add a cup">${ic('plus')}</button></div></div>
+  <div class="h"><b>Water step-up</b><span>+0.5 L a week</span></div>
+  <div class="list">${[0,7,14].map(o=>{const k=addDays(D.set.planStart,o);return `<div class="row"><span class="grow"><span class="t">${o===14?'From '+short(k)+' on':'Week of '+short(k)}</span></span><span class="pill ${waterGoal(S.day)===waterGoal(k)?'water':''}">${r1(waterGoal(k)/1000)} L a day</span></div>`;}).join('')}</div>`);
+ const upd=()=>{$('#wv').textContent=r1(x.water/1000)+' L';$('#cv').textContent=x.coffee+(x.coffee===1?' cup':' cups');};upd();
+ sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w){x.water=Math.max(0,x.water+ +b.dataset.w);save();upd();}if(b.dataset.c){x.coffee=Math.max(0,x.coffee+ +b.dataset.c);save();upd();}});}
+function settingsSheet(){const st=D.set;
+ const f=(id,l,v,t='number',ex='')=>`<label class="field">${l}<input id="${id}" type="${t}" value="${esc(v)}" ${ex}></label>`;
+ const pf=D.profile||{};
+ sheet('Settings',`
+  <div class="card"><div class="t">${esc(pf.name||'Your profile')}</div><p class="note">${esc([pf.email,pf.phone].filter(Boolean).join(', ')||'No details saved')}</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="sedit">Edit my details</button><button class="btn danger" id="slo">Log out and reset</button></div></div>
+  ${f('sp','Protein target, g a day',st.protein,'number','inputmode="numeric" min="20" max="300"')}
+  ${f('skc','Calorie target, kcal a day',st.kcal||'','number','inputmode="numeric" min="1000" max="5000"')}
+  ${f('sk','Kitchen closes at',st.kitchen,'time')}
+  ${f('sc','Coffee limit, cups a day',st.coffeeMax,'number','inputmode="numeric" min="0" max="10"')}
+  <div class="grid2">${f('sw0','Water start, L',st.waterStart/1000,'number','inputmode="decimal" step="0.5" min="0.5" max="6"')}${f('sw1','Water target, L',st.waterTarget/1000,'number','inputmode="decimal" step="0.5" min="0.5" max="6"')}</div>
+  ${f('sd','Plan start date',st.planStart,'date')}
+  <div class="grid2">${f('sg','Goal weight, kg',st.goalWt,'number','inputmode="decimal" step="0.5"')}${f('sgd','Goal date',st.goalDate,'date')}</div>
+  <p class="note" id="serr"></p><button class="btn pri wide" id="ss">Save settings</button>
+  <p class="note">Everything you enter stays in this browser on this device only. Label photos you scan are sent to Google Gemini to read the values, and are not stored by this app.</p>`);
+ $('#sedit').onclick=()=>{closeSheet();showOnb('form',true);};
+ $('#slo').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete everything';return;}try{localStorage.removeItem(KEY);}catch(x){}D=blank();closeSheet();showOnb('welcome');};
+ $('#ss').onclick=()=>{const n=id=>parseFloat($(id).value);const p=n('#sp'),c=n('#sc'),w0=n('#sw0'),w1=n('#sw1'),g=n('#sg');
+  const bad=!(p>=20&&p<=300)||!(c>=0&&c<=10)||!(w0>0&&w1>=w0&&w1<=6)||!(g>30&&g<250)||!/^\d{4}-\d\d-\d\d$/.test($('#sd').value)||!/^\d{4}-\d\d-\d\d$/.test($('#sgd').value)||!/^\d\d:\d\d$/.test($('#sk').value);
+  if(bad){$('#serr').textContent='Check the values: protein 20 to 300 g, coffee 0 to 10, water target at least the start and at most 6 L.';return;}
+  const kc=parseFloat($('#skc').value);if($('#skc').value&&!(kc>=1000&&kc<=5000)){$('#serr').textContent='Calorie target should be between 1,000 and 5,000 kcal.';return;}D.set.kcal=kc?Math.round(kc):null;
+  Object.assign(D.set,{protein:r0(p),kitchen:$('#sk').value,coffeeMax:r0(c),waterStart:r0(w0*1000),waterTarget:r0(w1*1000),planStart:$('#sd').value,goalWt:g,goalDate:$('#sgd').value});save();closeSheet();toast('Settings saved');};
+}
+
+/* ================= WORKOUT ================= */
+function vWorkout(){
+ const t=todayKey(),C=circuitFor(t),before=diffDays(t,D.set.planStart)>0,x=peek(t),done=x&&x.workout&&x.workout.done;
+ hdr('Workout',before?`Home circuit. Plan starts ${short(D.set.planStart)}, you can practise now.`:`Home circuit, week ${C.week}`);
+ const mon=monday(t),days=['M','T','W','T','F','S','S'],fl={e:'E',o:'O',h:'H'};
+ const wk=Array.from({length:7},(_,i)=>{const y=peek(addDays(mon,i));return y&&y.workout&&y.workout.feel;});
+ const e=wk.filter(z=>z==='e'||z==='o').length,h=wk.filter(z=>z==='h').length;
+ const ws=workoutStreak();
+ $('#view').innerHTML=`
+ <div class="hero"><span class="hero-l"><span class="hero-k">${done?'Today is done':"Today's circuit"}</span><span class="big">${C.rounds} rounds</span><span class="hero-s">5-minute walk, then all 5 exercises, rest 2 minutes, repeat. About ${C.rounds===2?20:28} minutes.</span><button class="btn" data-act="start">${done?'Do it again':'Start workout'}</button></span></div>
+ <div class="h"><b>The 5 exercises</b><span>Tap for how to</span></div>
+ <div class="list">${C.ex.map((z,i)=>`<button class="row" data-ex="${i}"><span class="grow"><span class="t">${z.n}</span><span class="s">${z.reps}</span></span>${ic('chev','i chev')}</button>`).join('')}</div>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="t">This week</span><span class="pill ${e+h===0?'':e>h?'good':'chai'}">${e+h===0?'No sessions yet':e>h?'Step-up on track':'Same level next week'}</span></div>
+  <div class="week">${days.map((d,i)=>`<div><span class="${wk[i]||''}" aria-label="${wk[i]?{e:'easy',o:'okay',h:'hard'}[wk[i]]:'not done'}">${wk[i]?fl[wk[i]]:''}</span>${d}</div>`).join('')}</div>
+  <p class="note" style="margin-top:10px">E is easy, O is okay, H is hard. If most sessions feel easy or okay, next week steps up: first 2 more reps, then a third round, then 2 more reps each time. If they feel hard, it stays the same. Stop on any sharp joint pain.</p>
+ </div>
+ <div class="list">
+  <button class="row" data-act="wake"><span class="ib" style="--c:var(--chai)">${ic('sun')}</span><span class="grow"><span class="t">Wake-up time</span><span class="s">A steady wake-up time makes the morning circuit easier.</span></span><span class="pill">${x&&x.wake?hm12(x.wake):'Log it'}</span></button>
+  <div class="row"><span class="grow"><span class="t">Morning workout streak</span></span><span class="pill ${ws?'good':''}">${ws} day${ws===1?'':'s'}</span></div>
+ </div>
+ <div class="card lock"><div style="display:flex;gap:10px;align-items:center">${ic('lock')}<span class="t">Gym plan</span><span class="pill" style="margin-left:auto">From about week 5</span></div>
+  <p class="note" style="margin-top:6px">Opens when 3 rounds feel okay for two weeks in a row. Your gym routine will live here.</p></div>`;
+}
+let tmr=null;function stopTimer(){if(tmr){clearInterval(tmr);tmr=null;}}
+function countdown(sec,el,done){stopTimer();const end=Date.now()+sec*1000;const f=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));el.textContent=`${Math.floor(s/60)}:${pad(s%60)}`;return s;};f();tmr=setInterval(()=>{if(f()<=0){stopTimer();done();}},250);}
+function player(){
+ const C=circuitFor(todayKey()),R=C.rounds;let round=1,idx=-1;
+ const sb=sheet('Workout','',{full:true});
+ const prog=()=>`<div class="steps" aria-hidden="true">${C.ex.map((_,i)=>`<i class="${i<idx?'on':i===idx?'cur':''}"></i>`).join('')}</div>`;
+ const step=()=>{
+  if(idx===-1){sb.innerHTML=`<div class="player"><p class="s">Warm-up</p><div class="ex">Easy walk</div><div class="clock" id="clk">5:00</div><p class="note">Walk outside or around the house at a comfortable pace.</p><button class="btn pri wide" id="go">Start walk</button><button class="btn wide" id="nx">Skip warm-up</button></div>`;
+   $('#go').onclick=()=>{$('#go').remove();countdown(300,$('#clk'),next);};$('#nx').onclick=next;return;}
+  const z=C.ex[idx];
+  sb.innerHTML=`<div class="player"><p class="s">Round ${round} of ${R}, exercise ${idx+1} of 5</p>${prog()}<div class="ex">${z.n}</div>
+   ${z.secs?`<div class="clock" id="clk">0:${z.secs}</div>`:`<div class="clock">${z.a}${z.a!==z.b?'–'+z.b:''}</div><p class="s" style="margin-top:-12px">${z.side?'reps each side':'reps'}</p>`}
+   <p class="note">${z.how} ${z.joint}</p>${z.secs?`<button class="btn pri wide" id="go">Start ${z.secs} seconds</button>`:''}<button class="btn ${z.secs?'':'pri'} wide" id="nx">Done</button></div>`;
+  if(z.secs)$('#go').onclick=()=>{$('#go').remove();countdown(z.secs,$('#clk'),next);};
+  $('#nx').onclick=next;$('#nx').focus();
+ };
+ const rest=()=>{sb.innerHTML=`<div class="player"><p class="s">Round ${round} of ${R} done</p><div class="ex">Rest</div><div class="clock" id="clk">2:00</div><p class="note">Sip water. Round ${round+1} starts when the timer ends.</p><button class="btn wide" id="nx">Skip rest</button></div>`;
+  const go=()=>{round++;idx=0;step();};countdown(120,$('#clk'),go);$('#nx').onclick=()=>{stopTimer();go();};};
+ const finish=()=>{sb.innerHTML=`<div class="player"><div class="ex">Workout done</div><p class="note">How did it feel? This decides next week's step-up.</p>
+   <div class="feel"><button data-f="e">Easy<small>could do more</small></button><button data-f="o">Okay<small>right level</small></button><button data-f="h">Hard<small>struggled</small></button></div></div>`;
+  sb.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const x=day(todayKey());x.workout={done:true,feel:b.dataset.f,rounds:R,level:C.level,at:nowHM()};save();closeSheet();toast('Saved. It felt '+{e:'easy',o:'okay',h:'hard'}[b.dataset.f]);});};
+ const next=()=>{stopTimer();if(idx===-1){idx=0;step();return;}if(idx<4){idx++;step();return;}if(round<R){rest();return;}finish();};
+ step();
+}
+function wakeSheet(){const x=day(todayKey());const sb=sheet('Wake-up time',`<label class="field">Woke up at<input id="wt" type="time" value="${x.wake||nowHM()}"></label><button class="btn pri wide" id="wsv">Save</button>`);
+ $('#wsv').onclick=()=>{const v=$('#wt').value;if(!/^\d\d:\d\d$/.test(v))return;x.wake=v;save();closeSheet();toast('Woke at '+hm12(v));};}
+
+/* (this demo has no habits screen) */
+function vHabits(){}function recomputeX1(){}function x2goSheet(){}function fixSheet(){}
+/* ================= PROGRESS ================= */
+function vProgress(){
+ const st=D.set,ws=D.weights.slice().sort((a,b)=>a.d<b.d?-1:1),last=ws.length?ws[ws.length-1]:null,cur=last?last.kg:st.startWt;
+ hdr('Progress',`${st.startWt} kg to ${st.goalWt} kg by ${MON[parseKey(st.goalDate).getMonth()]} ${parseKey(st.goalDate).getFullYear()}`);
+ let body='';const t=todayKey();
+ if(S.pv==='weight'){
+  const wl=Math.max(diffDays(t,st.goalDate)/7,1),pace=(Math.abs(cur-st.goalWt)/wl).toFixed(2),gain=st.goalWt>st.startWt;
+  const totD=Math.max(diffDays(st.planStart,st.goalDate),1),el=Math.min(Math.max(diffDays(st.planStart,t),0),totD),exp=st.startWt-(st.startWt-st.goalWt)*el/totD;
+  const on=last?(gain?cur>=exp-0.5:cur<=exp+0.5):null;
+  body=`<div class="grid2"><div class="tile" style="cursor:default"><span class="s">Now</span><span class="mid num">${cur} kg</span><span class="s">${last?(cur===st.startWt?'Your starting weight':st.startWt-cur>0?r1(st.startWt-cur)+' kg down from '+st.startWt:r1(cur-st.startWt)+' kg up from '+st.startWt):'No weigh-in yet'}</span></div>
+   <div class="tile" style="cursor:default"><span class="s">Pace needed</span><span class="mid num">${pace} kg</span><span class="s">a week to reach ${st.goalWt} kg</span></div></div>
+   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="t">Weight trend</span>${on==null?'':`<span class="pill ${on?'good':'chai'}">${on?'On track':'Behind the steady line'}</span>`}</div>
+   <svg class="chart" id="wchart" viewBox="0 0 320 170" role="img" aria-label="Weight trend toward ${st.goalWt} kg by ${short(st.goalDate)}"></svg>
+   <p class="note">The dashed line is the steady path to ${st.goalWt} kg. Weigh in on the same morning each week.</p></div>
+   ${ws.length?`<div class="list">${ws.slice(-5).reverse().map(w=>`<button class="row" data-wdel="${w.d}"><span class="grow"><span class="t">${short(w.d)}</span></span><span class="num">${w.kg} kg</span>${ic('chev','i chev')}</button>`).join('')}</div>`:''}
+   <button class="btn pri wide" data-act="weigh">Log weight</button>`;
+ }else{
+  const days=Array.from({length:7},(_,i)=>addDays(t,i-6));const isP=S.pv==='protein';
+  const v=days.map(k=>isP?r0(dayTot(k).p):r1(((peek(k)||{}).water||0)/1000));
+  const goal=isP?st.protein:r1(waterGoal(t)/1000),mx=Math.max(goal*1.25,...v,1);
+  body=`<div class="card"><div style="display:flex;justify-content:space-between"><span class="t">${isP?'Protein':'Plain water'}, last 7 days</span><span class="s">${isP?'Target '+goal+' g':'Goal '+goal+' L'}</span></div>
+   <div class="bars" role="img" aria-label="${days.map((k,i)=>WD[parseKey(k).getDay()].slice(0,3)+' '+v[i]+(isP?' grams':' litres')).join(', ')}"><div class="goal" style="bottom:calc(22px + (100% - 44px) * ${goal/mx})"></div>${v.map((n,i)=>`<div class="b"><span class="num">${n}</span><i style="height:calc((100% - 44px) * ${Math.max(n/mx,0.015)});${isP?'':'background:var(--water);'}${n<goal?'opacity:.55':''}"></i>${WD[parseKey(days[i]).getDay()].slice(0,3)}</div>`).join('')}</div>
+   <p class="note" style="margin-top:10px">Days that meet the ${isP?'target':'goal'} are solid. Today is still open.</p></div>`;
+ }
+ $('#view').innerHTML=`<div class="seg" role="group" aria-label="Chart">${[['weight','Weight'],['protein','Protein'],['water','Water']].map(([k,l])=>`<button data-pv="${k}" aria-pressed="${S.pv===k}">${l}</button>`).join('')}</div>${body}`;
+ if(S.pv==='weight')drawWeight(ws);
+}
+function drawWeight(ws){const svg=$('#wchart');if(!svg)return;const st=D.set;const W=320,H=170,pl=8,pr=8;
+ const tot=Math.max(diffDays(st.planStart,st.goalDate),1);const lo=Math.min(st.goalWt,...ws.map(w=>w.kg))-2,hi=Math.max(st.startWt,...ws.map(w=>w.kg))+2;
+ const x=k=>pl+Math.min(Math.max(diffDays(st.planStart,k),0),tot)/tot*(W-pl-pr),y=kg=>10+(hi-kg)/(hi-lo)*(H-36);
+ const pts=[[st.planStart,st.startWt],...ws.filter(w=>w.d>=st.planStart).map(w=>[w.d,w.kg])];
+ const gm=parseKey(st.goalDate);const mid=keyOf(new Date(parseKey(st.planStart).getTime()+(gm-parseKey(st.planStart))/2));
+ svg.innerHTML=`<line x1="${x(st.planStart)}" y1="${y(st.startWt)}" x2="${x(st.goalDate)}" y2="${y(st.goalWt)}" stroke="var(--mute)" stroke-dasharray="5 5" stroke-width="2"/>
+  <polyline points="${pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>
+  ${pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4" fill="var(--acc)"/>`).join('')}
+  <text x="${pl}" y="${H-4}">${short(st.planStart)}</text><text x="${x(mid)}" y="${H-4}" text-anchor="middle">${short(mid)}</text><text x="${W-pr}" y="${H-4}" text-anchor="end">${short(st.goalDate)}</text>
+  <text x="${W-pr}" y="${st.goalWt<st.startWt?Math.min(y(st.goalWt)+18,H-20):y(st.goalWt)-10}" text-anchor="end">${st.goalWt} kg goal</text>`;}
+function weighSheet(){const ws=D.weights;const last=ws.length?ws.slice().sort((a,b)=>a.d<b.d?-1:1).pop().kg:D.set.startWt;
+ const sb=sheet('Log weight',`<label class="field">Date<input id="wd" type="date" value="${todayKey()}"></label><div class="field">Weight in kg<div class="stepper"><button class="icon" data-st="-" aria-label="0.1 kg less">${ic('minus')}</button><input id="kg" type="number" inputmode="decimal" step="0.1" value="${last}" aria-label="Kilograms"><button class="icon" data-st="+" aria-label="0.1 kg more">${ic('plus')}</button></div></div>
+  <p class="note" id="kerr">Same time each week, before breakfast.</p><button class="btn pri wide" id="ks">Save weight</button>`);
+ sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.st){const k=$('#kg');k.value=r1((parseFloat(k.value)||0)+(b.dataset.st==='+'?0.1:-0.1));}
+  if(b.id==='ks'){const v=parseFloat($('#kg').value),d=$('#wd').value;if(!(v>30&&v<250)){$('#kerr').textContent='Enter a weight between 30 and 250 kg.';return;}if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>todayKey()){$('#kerr').textContent='Pick today or an earlier date.';return;}
+   const prev=JSON.stringify(D.weights);D.weights=D.weights.filter(w=>w.d!==d);D.weights.push({d,kg:r1(v)});save();closeSheet();toast('Weight saved',()=>{D.weights=JSON.parse(prev);});}});}
+function weightRowSheet(d){const w=D.weights.find(z=>z.d===d);if(!w)return;const sb=sheet(short(d),`<div class="card"><span class="mid num">${w.kg} kg</span></div><button class="btn danger wide" id="wdl">Delete this weigh-in</button>`);
+ $('#wdl').onclick=()=>{const i=D.weights.indexOf(w);D.weights.splice(i,1);save();closeSheet();toast('Weigh-in deleted',()=>{D.weights.splice(i,0,w);});};}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+ if(e.target.closest('#layer'))return;const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.tab)return go(b.dataset.tab);
+ if(b.dataset.tabGo)return go(b.dataset.tabGo);
+ if(b.dataset.meal){S.meal=b.dataset.meal;return render();}
+ if(b.dataset.mealgo){S.meal=b.dataset.mealgo;return go('food');}
+ if(b.dataset.usual)return logUsual(b.dataset.usual);
+ if(b.dataset.edit){const it=day().meals[S.meal][+b.dataset.edit];return it.id==='old'?editOld(+b.dataset.edit):isFat(it.id)?editFat(+b.dataset.edit):entrySheet(it.id,+b.dataset.edit);}
+ if(b.dataset.ex){const z=circuitFor(todayKey()).ex[+b.dataset.ex];return sheet(z.n,`<div class="card"><div class="mid">${z.reps}</div><p class="note" style="margin-top:6px">${z.how}</p></div><div class="card"><div class="t">Go easy on your joints</div><p class="note">${z.joint} Stop if you feel sharp pain.</p></div>`);}
+ if(b.dataset.pv){S.pv=b.dataset.pv;return render();}
+ if(b.dataset.wdel)return weightRowSheet(b.dataset.wdel);
+ const a=b.dataset.act,x=()=>day();
+ if(a==='prev'){S.day=addDays(S.day,-1);return render();}
+ if(a==='next'){if(S.day<todayKey())S.day=addDays(S.day,1);return render();}
+ if(a==='addfood')return addFoodSheet();
+ if(a==='myfoods')return myFoodsSheet();
+ if(a==='saveusual')return saveUsualSheet();
+ if(a==='manageusual')return manageUsual();
+ if(a==='settings')return settingsSheet();
+ if(a==='water+'){x().water+=250;save();render();return toast('Glass of water added',()=>{x().water=Math.max(0,x().water-250);});}
+ if(a==='coffee+'){x().coffee++;save();render();return toast(x().coffee>D.set.coffeeMax?`That is past your ${D.set.coffeeMax}-cup limit`:'Cup of coffee added',()=>{x().coffee=Math.max(0,x().coffee-1);});}
+ if(a==='drinks')return drinksSheet();
+ if(a==='start')return player();
+ if(a==='wake')return wakeSheet();
+ if(a==='priv'){S.priv=!S.priv;return render();}
+ if(a==='x2go')return x2goSheet();
+ if(a==='x1+'){x().x1++;recomputeX1();save();render();return toast('Logged',()=>{x().x1=Math.max(0,x().x1-1);recomputeX1();});}
+ if(a==='drink+'){x().drinks++;save();render();return toast('Drink logged',()=>{x().drinks=Math.max(0,x().drinks-1);});}
+ if(a==='junk'){x().junk=!x().junk;save();render();return toast(x().junk?'Junk food logged for this day':'Junk food removed for this day');}
+ if(a==='fixx1')return fixSheet();
+ if(a==='weigh')return weighSheet();
+});
+let lastToday=todayKey();setInterval(()=>{const t=todayKey();if(t!==lastToday){if(S.day===lastToday)S.day=t;lastToday=t;}if(!$('#scrim')&&S.tab==='today')render();},60000);
+
+/* ===== welcome and sign-up: details stay on this device ===== */
+const ACT=[['sed','Mostly sitting',1.2],['light','Lightly active',1.375],['mod','Active most days',1.55],['very','Very active',1.725]];
+function suggest(q){
+ const ref=q.goal==='lose'?Math.max(q.gw,q.wt*0.85):q.wt;
+ const pk={lose:1.6,maintain:1.4,gain:1.8}[q.goal]||1.5;
+ const protein=Math.min(250,Math.max(50,Math.round(ref*pk/5)*5));
+ const base=10*q.wt+6.25*q.ht-5*q.age,bmr=q.sex==='m'?base+5:q.sex==='f'?base-161:base-78;
+ const af=(ACT.find(a=>a[0]===q.act)||ACT[1])[2];
+ let kcal=bmr*af+(q.goal==='lose'?-450:q.goal==='gain'?300:0);kcal=Math.round(Math.max(1200,kcal)/50)*50;
+ const water=Math.min(4000,Math.max(2000,Math.round(q.wt*35/250)*250));
+ return {protein,kcal,water};
+}
+let OB={};
+function showOnb(step,edit){
+ let el=$('#onb');if(!el){el=document.createElement('div');el.id='onb';el.className='onb';document.body.appendChild(el);}
+ document.body.classList.add('onbon');
+ if(step==='welcome'){OB={};
+  el.innerHTML=`<div class="in">
+   <svg class="obring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="t"/><circle cx="60" cy="60" r="50" class="f" stroke-dasharray="${2*Math.PI*50}" stroke-dashoffset="${2*Math.PI*50*0.23}"/><text x="60" y="58" text-anchor="middle">77 g</text><text x="60" y="78" text-anchor="middle" class="s">of 100 g</text></svg>
+   <h1>Kitna Protein</h1>
+   <p class="lede">Hit your daily protein with the food you actually eat. Dal, roti, paneer and eggs, logged by raw weight, and packaged food read from a label photo.</p>
+   <div class="obb"><button class="btn pri wide" id="ogo">Create my plan</button><button class="btn wide" id="osample">Try with sample data</button></div>
+   <p class="note">No password needed. Your details stay in this browser on this device. Only label photos you scan are sent to Google Gemini to be read.</p></div>`;
+  $('#ogo').onclick=()=>showOnb('form');
+  $('#osample').onclick=()=>{D=blank();seedDemo();D.profile={name:'Aarav',sample:1,goal:'lose',diet:'egg'};D.set.kcal=2000;save();finishOnb();};
+  setTimeout(()=>{const b=$('#ogo');b&&b.focus();},30);return;}
+ if(step==='form'){
+  const p=edit?{...(D.profile||{}),wt:(D.weights.slice(-1)[0]||{}).kg||D.set.startWt,gw:D.set.goalWt}:OB;OB={...p,edit:!!edit};
+  const v=k=>esc(p[k]??'');
+  const seg=(id,opts,cur)=>`<div class="seg" role="group" id="${id}">${opts.map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${cur===k}">${l}</button>`).join('')}</div>`;
+  el.innerHTML=`<form class="in wide" id="of" novalidate>
+   <div><h1 class="sm">${edit?'Your details':'About you'}</h1><p class="lede">Used to suggest your daily protein, calories and water.</p></div>
+   <div class="ogrid">
+    <label class="field">Name<input id="on" autocomplete="name" value="${v('name')}" maxlength="40"></label>
+    <label class="field">Email<input id="oe" type="email" autocomplete="email" inputmode="email" value="${v('email')}"></label>
+    <label class="field">Phone<input id="oph" type="tel" autocomplete="tel" inputmode="numeric" placeholder="10-digit mobile" value="${v('phone')}"></label>
+    <label class="field">Age<input id="oa" type="number" inputmode="numeric" min="13" max="90" value="${v('age')}"></label>
+    <label class="field">Height, cm<input id="oh" type="number" inputmode="numeric" min="120" max="220" value="${v('ht')}"></label>
+    <label class="field">Current weight, kg<input id="ow" type="number" inputmode="decimal" step="0.1" value="${v('wt')}"></label>
+    <label class="field">Goal weight, kg<input id="og" type="number" inputmode="decimal" step="0.1" value="${v('gw')}"></label>
+    <label class="field">Activity<select id="oact">${ACT.map(a=>`<option value="${a[0]}" ${(p.act||'light')===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label>
+    <div class="field">Sex, for the calorie estimate${seg('osex',[['m','Male'],['f','Female'],['x','Skip']],p.sex||'x')}</div>
+    <div class="field">Goal${seg('ogl',[['lose','Lose'],['maintain','Maintain'],['gain','Gain']],p.goal||'lose')}</div>
+    <div class="field">Diet${seg('odt',[['veg','Veg'],['egg','Egg'],['nonveg','Non-veg']],p.diet||'veg')}</div>
+   </div>
+   <p class="err" id="oerr" role="alert"></p>
+   <div class="obb row2"><button type="button" class="btn" id="oback">${edit?'Cancel':'Back'}</button><button type="submit" class="btn pri" id="onext">Continue</button></div></form>`;
+  el.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+  $('#oback').onclick=()=>{if(edit){hideOnb();render();}else showOnb('welcome');};
+  $('#of').onsubmit=e=>{e.preventDefault();
+   const val=id=>$(id).value.trim(),num=id=>parseFloat($(id).value),sg=id=>(el.querySelector('#'+id+' [aria-pressed=true]')||{}).dataset.v;
+   const q={name:val('#on'),email:val('#oe'),phone:val('#oph').replace(/[\s-]/g,'').replace(/^(\+91|0)/,''),age:num('#oa'),ht:num('#oh'),wt:num('#ow'),gw:num('#og'),act:$('#oact').value,sex:sg('osex'),goal:sg('ogl'),diet:sg('odt')};
+   const err=!q.name?'Enter your name.':!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(q.email)?'Enter a valid email, like name@example.com.':!/^[6-9]\d{9}$/.test(q.phone)?'Enter a 10-digit Indian mobile number.':!(q.age>=13&&q.age<=90)?'Age should be between 13 and 90.':!(q.ht>=120&&q.ht<=220)?'Height should be between 120 and 220 cm.':!(q.wt>=30&&q.wt<=250)?'Current weight should be between 30 and 250 kg.':!(q.gw>=30&&q.gw<=250)?'Goal weight should be between 30 and 250 kg.':q.goal==='lose'&&q.gw>=q.wt?'To lose weight, the goal weight should be below your current weight.':q.goal==='gain'&&q.gw<=q.wt?'To gain weight, the goal weight should be above your current weight.':'';
+   if(err){$('#oerr').textContent=err;return;}
+   OB={...q,edit:OB.edit};showOnb('targets');};
+  setTimeout(()=>{const i=$('#on');i&&i.focus();},30);return;}
+ if(step==='targets'){
+  const sgt=suggest(OB);
+  el.innerHTML=`<form class="in" id="ot" novalidate>
+   <div><h1 class="sm">Your daily targets</h1><p class="lede">Suggested from your details, ${esc(OB.name.split(' ')[0])}. Change any of them now or later in Settings.</p></div>
+   <div class="ogrid t3">
+    <label class="field">Protein, g<input id="tp" type="number" inputmode="numeric" value="${sgt.protein}"></label>
+    <label class="field">Calories, kcal<input id="tk" type="number" inputmode="numeric" value="${sgt.kcal}"></label>
+    <label class="field">Water, L<input id="tw" type="number" inputmode="decimal" step="0.25" value="${sgt.water/1000}"></label>
+   </div>
+   <p class="note">These are general estimates, not medical advice. Check with a doctor or dietitian if you have a health condition.</p>
+   <p class="err" id="terr" role="alert"></p>
+   <div class="obb row2"><button type="button" class="btn" id="tback">Back</button><button type="submit" class="btn pri" id="tgo">${OB.edit?'Save details':'Start tracking'}</button></div></form>`;
+  $('#tback').onclick=()=>showOnb('form',OB.edit);
+  $('#ot').onsubmit=e=>{e.preventDefault();const pv=parseFloat($('#tp').value),kv=parseFloat($('#tk').value),wv=parseFloat($('#tw').value);
+   if(!(pv>=20&&pv<=300)||!(kv>=1000&&kv<=5000)||!(wv>=0.5&&wv<=6)){$('#terr').textContent='Check the values: protein 20 to 300 g, calories 1,000 to 5,000 kcal, water 0.5 to 6 L.';return;}
+   const t=todayKey(),q=OB;if(!q.edit)D=blank();
+   D.profile={name:q.name,email:q.email,phone:q.phone,age:q.age,ht:q.ht,sex:q.sex,goal:q.goal,diet:q.diet,act:q.act};
+   const wks=q.goal==='maintain'?12:Math.max(4,Math.ceil(Math.abs(q.wt-q.gw)/0.5));
+   Object.assign(D.set,{protein:Math.round(pv),kcal:Math.round(kv),waterStart:Math.round(wv*1000),waterTarget:Math.round(wv*1000),goalWt:q.gw,goalDate:addDays(t,wks*7)});
+   if(!q.edit){D.set.planStart=t;D.set.startWt=q.wt;}
+   const last=D.weights.slice(-1)[0];if(!last||last.kg!==q.wt){D.weights=D.weights.filter(w=>w.d!==t);D.weights.push({d:t,kg:q.wt});}
+   save();finishOnb();toast(q.edit?'Details saved':'Your plan is ready');};
+  setTimeout(()=>{const i=$('#tp');i&&i.focus();},30);return;}
+}
+function hideOnb(){const el=$('#onb');if(el)el.remove();document.body.classList.remove('onbon');}
+function finishOnb(){hideOnb();S.tab='today';S.day=todayKey();nav();render();}
+load();nav();if(D.profile)render();else showOnb('welcome');
+setTimeout(()=>{aiInit();},0);
+}
+
+</script>
+</body>
+</html>
