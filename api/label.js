@@ -7,7 +7,19 @@ const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).conc
   'gemini-3.6-flash',
   'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',
+  'gemini-3-flash-preview',
 ]);
+
+async function callModel(model, key, parts) {
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      contents: [{ parts }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0 },
+    }),
+  });
+}
 
 const PROMPT =
   'Look at this photo of an Indian packaged-food nutrition label. Reply with only JSON: ' +
@@ -41,11 +53,29 @@ function clean(r) {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  const key = process.env.GEMINI_API_KEY;
+  if (req.method === 'GET') {
+    // Health check: /api/label shows whether the key is set (never the key itself).
+    // /api/label?probe=1 sends a tiny text request to each model and shows its status code.
+    const out = { ok: true, key_set: !!key };
+    if (key && req.query && req.query.probe) {
+      out.models = [];
+      for (const model of MODELS) {
+        try {
+          const r = await callModel(model, key, [{ text: 'Reply with {"ok":true}' }]);
+          out.models.push({ model, status: r.status });
+        } catch (e) {
+          out.models.push({ model, status: 'network error' });
+        }
+      }
+    }
+    res.status(200).json(out);
+    return;
+  }
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'method_not_allowed' });
     return;
   }
-  const key = process.env.GEMINI_API_KEY;
   if (!key) {
     res.status(500).json({ error: 'no_key', message: 'GEMINI_API_KEY is not set in the Vercel project settings.' });
     return;
@@ -61,33 +91,25 @@ module.exports = async (req, res) => {
     return;
   }
 
-  let last = '';
+  const tried = [];
+  let limited = 0;
   for (const model of MODELS) {
     let r;
     try {
-      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({
-          contents: [{ parts: [{ inline_data: { mime_type: mime, data: image } }, { text: PROMPT }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0 },
-        }),
-      });
+      r = await callModel(model, key, [{ inline_data: { mime_type: mime, data: image } }, { text: PROMPT }]);
     } catch (e) {
-      last = model + ': network error';
+      tried.push(model + ': network error');
       continue;
     }
-    if (r.status === 429) {
-      res.status(429).json({ error: 'rate_limited' });
-      return;
-    }
     if (!r.ok) {
-      last = model + ': ' + r.status;
+      // 429 can mean this model has no free quota on this key, so try the next one.
+      if (r.status === 429) limited++;
+      tried.push(model + ': ' + r.status);
       continue;
     }
     const data = await r.json().catch(() => null);
     const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-    const text = Array.isArray(parts) ? parts.map((p) => p.text || '').join('') : '';
+    const text = Array.isArray(parts) ? parts.filter((p) => !p.thought).map((p) => p.text || '').join('') : '';
     let parsed = null;
     try { parsed = JSON.parse(text.replace(/^```(json)?/i, '').replace(/```$/, '').trim()); } catch (e) { parsed = null; }
     const out = clean(parsed);
@@ -98,5 +120,9 @@ module.exports = async (req, res) => {
     res.status(200).json(out);
     return;
   }
-  res.status(502).json({ error: 'model_unavailable', detail: last });
+  if (limited === MODELS.length) {
+    res.status(429).json({ error: 'rate_limited', detail: tried });
+    return;
+  }
+  res.status(502).json({ error: 'model_unavailable', detail: tried });
 };
