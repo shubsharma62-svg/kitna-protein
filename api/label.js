@@ -3,22 +3,33 @@
 // Optional: GEMINI_MODEL picks a model; otherwise the list below is tried in order.
 
 const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat([
-  'gemini-3.8-flash',
-  'gemini-3.6-flash',
-  'gemini-3.5-flash-lite',
+  // Models with a free tier first, so a free key gets an answer quickly.
   'gemini-3.1-flash-lite',
   'gemini-3-flash-preview',
+  'gemini-3.5-flash-lite',
+  'gemini-3.6-flash',
+  'gemini-3.8-flash',
 ]);
 
-async function callModel(model, key, parts) {
-  return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({
-      contents: [{ parts }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0 },
-    }),
-  });
+const PER_CALL_MS = 15000; // give up on one model after 15 seconds
+const TOTAL_MS = 40000; // and answer the app within about 40 seconds in all
+
+async function callModel(model, key, parts, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0 },
+      }),
+      signal: ctrl.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const PROMPT =
@@ -62,10 +73,11 @@ module.exports = async (req, res) => {
       out.models = [];
       for (const model of MODELS) {
         try {
-          const r = await callModel(model, key, [{ text: 'Reply with {"ok":true}' }]);
-          out.models.push({ model, status: r.status });
+          const t0 = Date.now();
+          const r = await callModel(model, key, [{ text: 'Reply with {"ok":true}' }], 8000);
+          out.models.push({ model, status: r.status, ms: Date.now() - t0 });
         } catch (e) {
-          out.models.push({ model, status: 'network error' });
+          out.models.push({ model, status: e && e.name === 'AbortError' ? 'no answer in 8 s' : 'network error' });
         }
       }
     }
@@ -93,12 +105,15 @@ module.exports = async (req, res) => {
 
   const tried = [];
   let limited = 0;
+  const start = Date.now();
   for (const model of MODELS) {
+    const left = TOTAL_MS - (Date.now() - start);
+    if (left < 3000) { tried.push(model + ': skipped, out of time'); continue; }
     let r;
     try {
-      r = await callModel(model, key, [{ inline_data: { mime_type: mime, data: image } }, { text: PROMPT }]);
+      r = await callModel(model, key, [{ inline_data: { mime_type: mime, data: image } }, { text: PROMPT }], Math.min(PER_CALL_MS, left));
     } catch (e) {
-      tried.push(model + ': network error');
+      tried.push(model + (e && e.name === 'AbortError' ? ': no answer in time' : ': network error'));
       continue;
     }
     if (!r.ok) {
