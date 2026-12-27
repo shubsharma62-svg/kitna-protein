@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Kitna Protein</title>
+<meta name="description" content="Hit your daily protein with Indian food logged by raw weight, and packaged food read from a label photo.">
+<meta property="og:title" content="Kitna Protein">
+<meta property="og:description" content="Hit your daily protein with Indian food logged by raw weight, and packaged food read from a label photo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%233B5BDB%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2718%27 fill=%27none%27 stroke=%27white%27 stroke-width=%277%27 stroke-dasharray=%2785 200%27 transform=%27rotate(-90 32 32)%27/%3E%3C/svg%3E">
 <meta name="claude:search" content="A personal health tracker app for logging food by raw weight from an Indian food list, water and coffee, a home workout circuit with timers and weight progress. Starts with a short sign-up that suggests daily protein, calorie and water targets, or a sample-data tour. iOS-style tabs with sheets that open on tap. Also called a food diary, calorie and protein counter or fitness log.">
 <style>
 :root{color-scheme:light dark;
@@ -89,6 +93,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .seg button[aria-pressed=true]{background:light-dark(#fff,#48484D);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;margin:0 -16px;padding-left:16px;padding-right:16px}
 .chips::-webkit-scrollbar{display:none}
+@media(min-width:1024px){main .chips{flex-wrap:wrap;margin:0;padding-left:0;padding-right:0}}
 .sb .chips,.card .chips{margin:0;padding-left:0;padding-right:0;flex-wrap:wrap}
 .chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--card);font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
 .sb .chip{background:var(--sheetcard)}
@@ -136,6 +141,8 @@ button.row:hover{background:light-dark(#FAFAFC,#242427)}
 .grab{width:38px;height:5px;border-radius:3px;background:light-dark(#C7C7CC,#48484A);margin:8px auto 0}
 .sb{overflow-y:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
 .sb .card,.sb .list,.sb .tile{background:var(--sheetcard)}
+.sb>*{flex-shrink:0}
+[hidden]{display:none!important}
 @media(min-width:760px){.scrim{align-items:center}.sheet{border-radius:28px;max-height:86vh}.sheet.full{height:86vh}}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}@keyframes fade{from{opacity:0}}
 .field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute);font-weight:600}
@@ -361,10 +368,10 @@ const AI={sample:null,images:false};
 /* label reading goes to this site's own /api/label, which holds the Gemini key on the server */
 async function aiInit(){AI.images=true;AI.sample={json:async(prompt,o)=>{
  const b=o&&o.images&&o.images[0];if(!b)throw{code:'unreadable'};
- const mime=/^image\/(jpeg|png|webp)$/.test(b.type)?b.type:'';if(!mime||b.size>3500000)throw{code:'unreadable'};
+ const mime=/^image\/(jpeg|png|webp)$/.test(b.type)?b.type:'image/jpeg';if(b.size>3500000)throw{code:'too_big'};
  const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=()=>no({code:'unreadable'});fr.readAsDataURL(b);});
  let r;try{r=await fetch('/api/label',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:data,mime})});}catch(e){throw{code:'offline'};}
- if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'unreadable'};return await r.json();}};}
+ if(!r.ok){const j=await r.json().catch(()=>({}));console.warn('Label reader',r.status,j);throw{code:r.status===429?'rate_limited':j.error==='no_key'?'no_key':j.error==='model_unavailable'?'busy':'unreadable'};}return await r.json();}};}
 
 /* ===== math ===== */
 function nut(id,g){const f=byId(id);if(!f)return{k:0,p:0,n:'Unknown food'};return{k:f.k*g/100,p:f.p*g/100,n:f.n};}
@@ -439,7 +446,7 @@ function vToday(){
   <div class="row"><span class="ib" style="--c:var(--m5)">${ic('clock')}</span><span class="grow"><span class="t">Kitchen closes at ${hm12(D.set.kitchen)}</span><span class="s">${kitchenLine} Closed on time ${ks} day${ks===1?'':'s'} in a row.</span></span></div>
   <button class="row" data-tab-go="workout"><span class="ib" style="--c:var(--acc)">${ic('workout')}</span><span class="grow"><span class="t">${wk&&wk.done?'Morning circuit done':'Morning circuit not done yet'}</span><span class="s">${wk&&wk.feel?'Felt '+{e:'easy',o:'okay',h:'hard'}[wk.feel]+'. ':''}${x.wake?'Woke at '+hm12(x.wake)+'.':'Wake time not logged.'}</span></span>${ic('chev','i chev')}</button>
  </div>
- <p class="draftbar" id="syncst">${esc(SYNC.status)}</p>`;
+ <p class="draftbar" id="syncst">${D.profile&&D.profile.sample?'Sample data. ':''}Everything you add stays in this browser only.</p>`;
 }
 function diffMin(a,b){const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);return (h2*60+m2)-(h1*60+m1);}
 
@@ -468,10 +475,10 @@ function addFoodSheet(){
  const sb=sheet('Add food',`<div class="search">${ic('search')}<input id="q" type="search" placeholder="Search dal, paneer, roti…" aria-label="Search foods" autocomplete="off"></div>
   <div class="chips">${MEALS.map(([m,l])=>`<button class="chip" aria-pressed="${m===S.meal}" data-smeal="${m}">${l}</button>`).join('')}</div><div id="res"></div>`,{full:true});
  const recent=()=>{const ids=[];for(let i=0;i<14&&ids.length<8;i++){const x=peek(addDays(todayKey(),-i));if(!x)continue;for(const [m] of MEALS)for(const it of x.meals[m])if(it.id!=='old'&&!isFat(it.id)&&!ids.includes(it.id)&&ids.length<8)ids.push(it.id);}return ids.map(byId).filter(Boolean);};
- const draw=()=>{const v=$('#q').value.trim().toLowerCase();let hits;
-  if(!v){const mine=D.myfoods.slice(0,6);const rc=recent().filter(f=>!mine.includes(f));hits=[...mine,...rc];if(hits.length<6)hits=[...hits,...FOODS.filter(f=>f.top&&!hits.includes(f)).slice(0,8-hits.length)];}
+ const draw=()=>{const v=$('#q').value.trim().toLowerCase();let hits,own=0;
+  if(!v){const mine=D.myfoods.slice(0,6);const rc=recent().filter(f=>!mine.includes(f));hits=[...mine,...rc];own=hits.length;if(hits.length<6)hits=[...hits,...FOODS.filter(f=>f.top&&!hits.includes(f)).slice(0,8-hits.length)];}
   else{const words=v.split(/\s+/);hits=allFoods().map(f=>{const hay=(f.n+' '+(f.full||'')+' '+(f.hi||'')).toLowerCase();if(!words.every(w=>hay.includes(w)))return null;let s=0;if(f.my)s+=5;if(f.top)s+=3;if(f.n.toLowerCase().startsWith(v))s+=4;return [s,f];}).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,25).map(z=>z[1]);}
-  $('#res').innerHTML=(hits.length?`${v?'':'<p class="note" style="margin:0 4px 8px">Your saved and recent foods</p>'}<div class="list">${hits.map(f=>`<button class="row" data-pick="${esc(f.id)}"><span class="grow"><span class="t">${esc(f.n)}</span><span class="s">${r1(f.p)} g protein per 100 g${cookOf(f)?', raw or cooked':''}</span></span><span class="badge ${f.my?'my':''}">${esc(f.src)}</span></button>`).join('')}</div>`
+  $('#res').innerHTML=(hits.length?`${v?'':`<p class="note" style="margin:0 4px 8px">${own?'Your saved and recent foods':'Common foods. Search for more.'}</p>`}<div class="list">${hits.map(f=>`<button class="row" data-pick="${esc(f.id)}"><span class="grow"><span class="t">${esc(f.n)}</span><span class="s">${r1(f.p)} g protein per 100 g${cookOf(f)?', raw or cooked':''}</span></span><span class="badge ${f.my?'my':''}">${esc(f.src)}</span></button>`).join('')}</div>`
    :`<div class="card" style="text-align:center"><p class="t" style="margin:0 0 4px">No match for “${esc(v)}”</p><p class="note">Add it from the pack label and it shows up in search next time.</p></div>`)
    +`<button class="btn wide" data-act="label" style="margin-top:12px">${ic('cam')} <span style="vertical-align:4px">Not here? Add from a label photo</span></button>`;};
  draw();$('#q').oninput=draw;setTimeout(()=>{const q=$('#q');if(q)q.focus();},60);
@@ -560,7 +567,7 @@ async function readLabel(file,name){
   const c=n(r.carbs_total),fb=n(r.fibre);
   reviewLabel({n:String(r.name||name||'').slice(0,60),k:n(r.kcal)!=null?r1(r.kcal*mult):'',p:n(r.protein)!=null?r1(r.protein*mult):'',f:n(r.fat)!=null?r1(r.fat*mult):'',c:c!=null?r1(Math.max(0,c-(fb||0))*mult):'',fb:fb!=null?r1(fb*mult):'',pack:n(r.pack_g)||''},true);
  }catch(e){if(!$('#scrim'))return;const c=e&&e.code;
-  sb.innerHTML=`<p class="note">${c==='offline'?'Could not reach the label reader. Check your internet connection and try again.':c==='rate_limited'?'Too many photos just now. Wait a minute and try again.':'Could not read that label. Try a closer, sharper photo of the nutrition table, or type the values.'}</p><button class="btn pri wide" id="again">Try another photo</button><button class="btn wide" id="manual">Type the values</button>`;
+  sb.innerHTML=`<p class="note">${c==='offline'?'Could not reach the label reader. Check your internet connection and try again.':c==='no_key'?'The label reader is not set up yet. You can type the values instead.':c==='busy'?'The label reader is not available right now. Try again in a minute, or type the values.':c==='too_big'?'That photo is too large. Try a smaller photo, or type the values.':c==='rate_limited'?'Too many photos just now. Wait a minute and try again.':'Could not read that label. Try a closer, sharper photo of the nutrition table, or type the values.'}</p><button class="btn pri wide" id="again">Try another photo</button><button class="btn wide" id="manual">Type the values</button>`;
   $('#again').onclick=()=>labelSheet(name);$('#manual').onclick=()=>reviewLabel({n:name},false);}
 }
 function reviewLabel(v,fromPhoto){
@@ -577,7 +584,7 @@ function reviewLabel(v,fromPhoto){
   save();closeSheet();toast(`${n} saved. It shows up in search now.`);};
 }
 function myFoodsSheet(){
- const draw=()=>`${D.myfoods.length?`<div class="list">${D.myfoods.map((f,i)=>`<div class="row"><span class="grow"><span class="t">${esc(f.n)}</span><span class="s">${r1(f.p)} g protein, ${r0(f.k)} kcal per 100 g${f.pc?`, ${f.pc} g pack`:''}</span></span><button class="btn danger" data-fd="${i}" aria-label="Delete ${esc(f.n)}">Delete</button></div>`).join('')}</div>`:'<p class="note">Nothing saved yet. Your Milky Mist paneer pack is a good first one.</p>'}
+ const draw=()=>`${D.myfoods.length?`<div class="list">${D.myfoods.map((f,i)=>`<div class="row"><span class="grow"><span class="t">${esc(f.n)}</span><span class="s">${r1(f.p)} g protein, ${r0(f.k)} kcal per 100 g${f.pc?`, ${f.pc} g pack`:''}</span></span><button class="btn danger" data-fd="${i}" aria-label="Delete ${esc(f.n)}">Delete</button></div>`).join('')}</div>`:'<p class="note">Nothing saved yet. A paneer pack or protein bar is a good first one.</p>'}
   <button class="btn pri wide" id="addl">${ic('cam')} <span style="vertical-align:4px">Add from a label photo</span></button>`;
  const sb=sheet('My foods',draw());
  sb.addEventListener('click',e=>{if(e.target.closest('#addl'))return labelSheet();const b=e.target.closest('[data-fd]');if(!b)return;const i=+b.dataset.fd,gone=D.myfoods[i];
@@ -608,7 +615,7 @@ function settingsSheet(){const st=D.set;
   ${f('sd','Plan start date',st.planStart,'date')}
   <div class="grid2">${f('sg','Goal weight, kg',st.goalWt,'number','inputmode="decimal" step="0.5"')}${f('sgd','Goal date',st.goalDate,'date')}</div>
   <p class="note" id="serr"></p><button class="btn pri wide" id="ss">Save settings</button>
-  <p class="note">Everything you enter stays in this browser on this device only. Nothing is sent to a server.</p>`);
+  <p class="note">Everything you enter stays in this browser on this device only. Label photos you scan are sent to Google Gemini to read the values, and are not stored by this app.</p>`);
  $('#sedit').onclick=()=>{closeSheet();showOnb('form',true);};
  $('#slo').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete everything';return;}try{localStorage.removeItem(KEY);}catch(x){}D=blank();closeSheet();showOnb('welcome');};
  $('#ss').onclick=()=>{const n=id=>parseFloat($(id).value);const p=n('#sp'),c=n('#sc'),w0=n('#sw0'),w1=n('#sw1'),g=n('#sg');
@@ -636,11 +643,11 @@ function vWorkout(){
   <p class="note" style="margin-top:10px">E is easy, O is okay, H is hard. If most sessions feel easy or okay, next week steps up: first 2 more reps, then a third round, then 2 more reps each time. If they feel hard, it stays the same. Stop on any sharp joint pain.</p>
  </div>
  <div class="list">
-  <button class="row" data-act="wake"><span class="ib" style="--c:var(--chai)">${ic('sun')}</span><span class="grow"><span class="t">Wake-up time</span><span class="s">Aim 5:00 to 5:30 AM. Asleep by 10 PM helps.</span></span><span class="pill">${x&&x.wake?hm12(x.wake):'Log it'}</span></button>
+  <button class="row" data-act="wake"><span class="ib" style="--c:var(--chai)">${ic('sun')}</span><span class="grow"><span class="t">Wake-up time</span><span class="s">A steady wake-up time makes the morning circuit easier.</span></span><span class="pill">${x&&x.wake?hm12(x.wake):'Log it'}</span></button>
   <div class="row"><span class="grow"><span class="t">Morning workout streak</span></span><span class="pill ${ws?'good':''}">${ws} day${ws===1?'':'s'}</span></div>
  </div>
  <div class="card lock"><div style="display:flex;gap:10px;align-items:center">${ic('lock')}<span class="t">Gym plan</span><span class="pill" style="margin-left:auto">From about week 5</span></div>
-  <p class="note" style="margin-top:6px">Opens when 3 rounds feel okay for two weeks in a row. Your society gym routine will live here.</p></div>`;
+  <p class="note" style="margin-top:6px">Opens when 3 rounds feel okay for two weeks in a row. Your gym routine will live here.</p></div>`;
 }
 let tmr=null;function stopTimer(){if(tmr){clearInterval(tmr);tmr=null;}}
 function countdown(sec,el,done){stopTimer();const end=Date.now()+sec*1000;const f=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));el.textContent=`${Math.floor(s/60)}:${pad(s%60)}`;return s;};f();tmr=setInterval(()=>{if(f()<=0){stopTimer();done();}},250);}
@@ -707,7 +714,7 @@ function drawWeight(ws){const svg=$('#wchart');if(!svg)return;const st=D.set;con
   <polyline points="${pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>
   ${pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4" fill="var(--acc)"/>`).join('')}
   <text x="${pl}" y="${H-4}">${short(st.planStart)}</text><text x="${x(mid)}" y="${H-4}" text-anchor="middle">${short(mid)}</text><text x="${W-pr}" y="${H-4}" text-anchor="end">${short(st.goalDate)}</text>
-  <text x="${W-pr}" y="${y(st.goalWt)-8}" text-anchor="end">${st.goalWt} kg goal</text>`;}
+  <text x="${W-pr}" y="${st.goalWt<st.startWt?Math.min(y(st.goalWt)+18,H-20):y(st.goalWt)-10}" text-anchor="end">${st.goalWt} kg goal</text>`;}
 function weighSheet(){const ws=D.weights;const last=ws.length?ws.slice().sort((a,b)=>a.d<b.d?-1:1).pop().kg:D.set.startWt;
  const sb=sheet('Log weight',`<label class="field">Date<input id="wd" type="date" value="${todayKey()}"></label><div class="field">Weight in kg<div class="stepper"><button class="icon" data-st="-" aria-label="0.1 kg less">${ic('minus')}</button><input id="kg" type="number" inputmode="decimal" step="0.1" value="${last}" aria-label="Kilograms"><button class="icon" data-st="+" aria-label="0.1 kg more">${ic('plus')}</button></div></div>
   <p class="note" id="kerr">Same time each week, before breakfast.</p><button class="btn pri wide" id="ks">Save weight</button>`);
@@ -775,7 +782,7 @@ function showOnb(step,edit){
    <h1>Kitna Protein</h1>
    <p class="lede">Hit your daily protein with the food you actually eat. Dal, roti, paneer and eggs, logged by raw weight, and packaged food read from a label photo.</p>
    <div class="obb"><button class="btn pri wide" id="ogo">Create my plan</button><button class="btn wide" id="osample">Try with sample data</button></div>
-   <p class="note">No password and no server. Your details stay in this browser on this device.</p></div>`;
+   <p class="note">No password needed. Your details stay in this browser on this device. Only label photos you scan are sent to Google Gemini to be read.</p></div>`;
   $('#ogo').onclick=()=>showOnb('form');
   $('#osample').onclick=()=>{D=blank();seedDemo();D.profile={name:'Aarav',sample:1,goal:'lose',diet:'egg'};D.set.kcal=2000;save();finishOnb();};
   setTimeout(()=>{const b=$('#ogo');b&&b.focus();},30);return;}
